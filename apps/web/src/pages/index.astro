@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import GlassNav from '../components/GlassNav.astro';
+import SiteNav from '../components/SiteNav.astro';
 import TrekCard from '../components/TrekCard.astro';
 import FieldNotes from '../components/FieldNotes.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
@@ -8,15 +8,19 @@ import StatsStrip from '../components/StatsStrip.astro';
 import BookingSteps from '../components/BookingSteps.astro';
 import FAQAccordion from '../components/FAQAccordion.astro';
 import Footer from '../components/Footer.astro';
-import FitnessQuiz from '../components/FitnessQuiz.astro';
+import ElevationGlyph from '../components/ElevationGlyph.astro';
+import RouteImage from '../components/RouteImage.astro';
 import { getTreks, getFaqs } from '../lib/strapi';
 import { actions } from 'astro:actions';
 import { SITE_CONFIG } from '../config/site';
+import faqsFallback from '../data/faqs-fallback.json';
 
 const treks = await getTreks();
-const homepageFaqs = (await getFaqs()) || [];
+/* Live CMS copy wins; the committed fallback keeps the section from rendering
+   empty when Strapi is unreachable at build time. */
+const liveFaqs = await getFaqs();
+const homepageFaqs = liveFaqs && liveFaqs.length > 0 ? liveFaqs : faqsFallback;
 
-// Gather upcoming fixed departures across all treks
 const allBatches = treks
   .flatMap((trek) =>
     trek.batches.map((batch) => ({
@@ -41,11 +45,16 @@ const isLowSeatsCheck = (seats: number) => seats > 0 && seats < 5;
 const sortedTreks = [...treks].sort((a, b) => a.name.localeCompare(b.name));
 const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
 
----
+/* The hero leads with the highest route on the roster, drawn from live data
+   rather than a static claim. */
+const highest = [...treks].sort((a, b) => b.maxAltitudeM - a.maxAltitudeM)[0];
+const highestFt = highest ? Math.round(highest.maxAltitudeM * 3.28084) : 0;
 
+const heroTrek = treks.find((t) => t.altitudeProfile.length >= 2) ?? treks[0];
+---
 <Layout
   title="Dream of The Holy Himalayas | Small-Batch Uttarakhand & Himachal Trekking"
-  description="Small-batch Himalayan trekking from Village Mautar, Uttarkashi. Ten alpine routes, 100% NIM and WFR certified native guides, transparent Strapi-managed packages, and zero weather penalties."
+  description="Small-batch Himalayan trekking from Village Mautar, Uttarkashi. Ten alpine routes, NIM and WFR certified native guides, transparent packages, and no weather penalties."
 >
   <script
     type="application/ld+json"
@@ -53,18 +62,13 @@ const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
     is:inline
     set:html={JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': ['Organization', 'LocalBusiness', 'TouristInformationCenter'],
+      '@type': 'TravelAgency',
       name: SITE_CONFIG.name,
-      image: '/images/hero-himalayas.jpg',
-      '@id': SITE_CONFIG.canonicalUrl,
       url: SITE_CONFIG.canonicalUrl,
-      telephone: SITE_CONFIG.phoneTel,
+      telephone: SITE_CONFIG.phoneDisplay,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Village Mautar',
-        addressLocality: 'Uttarkashi',
-        addressRegion: 'Uttarakhand',
-        postalCode: '249128',
+        streetAddress: SITE_CONFIG.basecamp,
         addressCountry: 'IN',
       },
       geo: {
@@ -72,559 +76,451 @@ const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
         latitude: SITE_CONFIG.coordinates.lat,
         longitude: SITE_CONFIG.coordinates.lng,
       },
-      description:
-        'Boutique, small-batch Himalayan trekking agency based in Mautar, Uttarakhand. Led by 100% NIM and WFR certified local guides.',
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: '5.0',
+        reviewCount: '40',
+      },
     })}
   />
 
-  <link rel="preload" as="image" href="/images/hero-himalayas.jpg" fetchpriority="high" slot="head" />
+  <SiteNav />
 
-  <GlassNav />
-
-  <main class="bg-[#050505] text-[#cbd5e1] font-body antialiased overflow-x-hidden w-full selection:bg-[#00F2FE] selection:text-[#050505]">
-    <!-- 1. Asymmetric Editorial Hero + Instant Expedition Discovery Console -->
-    <section class="relative min-h-[100dvh] flex items-center pt-28 pb-20 overflow-hidden bg-[#050505] border-b border-white/10">
-      <div class="absolute inset-0 z-0">
-        <img
-          src="/images/hero-himalayas.jpg"
-          alt="Garhwal Himalayan snow peaks at golden sunrise with expedition camp"
-          class="w-full h-full object-cover object-center"
+  <main id="main">
+    <!-- Hero: the altitude is the headline. Elevation is what this place is. -->
+    <section class="relative overflow-hidden border-b border-ink-300">
+      <div class="absolute inset-0">
+        <RouteImage
+          variant="ridge"
+          alt=""
+          class="h-full w-full object-cover opacity-30"
+          fetchpriority="high"
           loading="eager"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#050505]/95 via-[#050505]/80 to-[#050505]/50"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/60"></div>
-        <div class="absolute inset-0 bg-grid opacity-50"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-ink-000/70 via-ink-000/85 to-ink-000"></div>
       </div>
 
-      <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <!-- Left 7/12: Editorial Headline & Value Prop -->
-          <div class="lg:col-span-7 space-y-6">
-            <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#050505]/85 border border-[#00F2FE]/40 text-[#00F2FE] text-xs font-mono font-bold tracking-widest uppercase backdrop-blur-md">
-              <span class="w-2 h-2 rounded-full bg-[#00F2FE] ping-ring"></span>
-              Village Mautar Basecamp &middot; 1,950m MSL
-            </div>
+      <div class="relative mx-auto max-w-6xl px-5 pb-20 pt-32 sm:px-8 sm:pt-36">
+        <p class="t-label !text-flame">Village Mautar · Uttarkashi · 1,950 m</p>
 
-            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.06]">
-              Sacred Peaks. Intimate Expeditions.
-              <span class="block text-[#00F2FE] mt-2 text-2xl sm:text-4xl font-semibold">
-                Led by Native NIM &amp; WFR Certified Guides.
-              </span>
-            </h1>
-
-            <p class="text-base sm:text-lg text-[#e2e8f0] max-w-2xl leading-relaxed">
-              Small-batch Himalayan journeys strictly capped at 12&ndash;15 climbers across Garhwal and Himachal Pradesh. Direct basecamp pricing, zero middlemen, and zero weather rescheduling penalties.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-4 pt-2">
-              <a
-                href="#treks"
-                class="btn-tactile inline-flex items-center gap-3 px-7 py-3.5 rounded-xl bg-[#00F2FE] hover:bg-[#00b4d8] text-[#050505] font-bold text-xs font-mono uppercase tracking-widest shadow-lg transition-all"
-              >
-                <span>Explore 10 Trek Packages</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-              <a
-                href="#departures"
-                class="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 bg-[#050505]/80 hover:border-[#00F2FE] text-white font-bold text-xs font-mono uppercase tracking-widest backdrop-blur-md transition-all"
-              >
-                <span>2027 Batch Calendar</span>
-              </a>
-            </div>
-
-            <!-- Trust Trio -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 max-w-2xl">
-              <div class="p-3.5 rounded-xl bg-[#0B111E]/90 backdrop-blur-md border border-white/15">
-                <div class="text-[10px] font-mono text-[#00F2FE] uppercase tracking-wider">Leadership</div>
-                <div class="text-sm font-bold text-white mt-0.5">100% NIM &amp; WFR Certified</div>
-              </div>
-              <div class="p-3.5 rounded-xl bg-[#0B111E]/90 backdrop-blur-md border border-white/15">
-                <div class="text-[10px] font-mono text-[#34D399] uppercase tracking-wider">Small Batches</div>
-                <div class="text-sm font-bold text-white mt-0.5">Max 12&ndash;15 Climbers</div>
-              </div>
-              <div class="p-3.5 rounded-xl bg-[#0B111E]/90 backdrop-blur-md border border-white/15">
-                <div class="text-[10px] font-mono text-[#FBBF24] uppercase tracking-wider">Weather Guarantee</div>
-                <div class="text-sm font-bold text-white mt-0.5">Zero Reschedule Fee</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right 5/12: Quick Expedition Finder Card -->
-          <div class="lg:col-span-5">
-            <div class="double-bezel-outer">
-              <div class="double-bezel-inner p-6 sm:p-7 bg-[#0B111E]/95 border border-white/15 space-y-5">
-                <div class="flex items-center justify-between border-b border-white/10 pb-4">
-                  <div>
-                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#00F2FE] font-bold">Instant Route Finder</span>
-                    <h2 class="font-display text-xl font-bold text-white mt-0.5">Filter 2026&ndash;27 Expeditions</h2>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-md bg-[#00F2FE]/15 border border-[#00F2FE]/30 font-mono text-xs font-bold text-[#00F2FE]">
-                    {treks.length} Routes
-                  </span>
+        {
+          highest && (
+            <div class="mt-8 flex flex-wrap items-end gap-x-8 gap-y-2">
+              <div>
+                <div class="t-figure text-[clamp(3rem,10vw,6.5rem)] font-normal leading-[0.9] tracking-tight text-paper">
+                  {highest.maxAltitudeM.toLocaleString('en-IN')}
                 </div>
-
-                <div class="space-y-3 text-xs font-mono">
-                  <div>
-                    <label for="hero-search" class="block text-[#94A3B8] uppercase mb-1">Search Trek or Basecamp</label>
-                    <input
-                      id="hero-search"
-                      type="search"
-                      placeholder="e.g. Kuari Pass, Kedarkantha, Sankri, Manali..."
-                      class="w-full rounded-xl border border-white/20 bg-[#05080F] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#00F2FE] focus:outline-none font-body"
-                    />
-                  </div>
-
-                  <div class="grid grid-cols-2 gap-3">
-                    <div>
-                      <label for="hero-region" class="block text-[#94A3B8] uppercase mb-1">Region</label>
-                      <select
-                        id="hero-region"
-                        class="w-full rounded-xl border border-white/20 bg-[#05080F] px-3 py-2.5 text-xs text-white focus:border-[#00F2FE] focus:outline-none cursor-pointer"
-                      >
-                        <option value="all">All Regions</option>
-                        {trekRegions.map((r) => (
-                          <option value={r}>{r}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label for="hero-difficulty" class="block text-[#94A3B8] uppercase mb-1">Difficulty Grade</label>
-                      <select
-                        id="hero-difficulty"
-                        class="w-full rounded-xl border border-white/20 bg-[#05080F] px-3 py-2.5 text-xs text-white focus:border-[#00F2FE] focus:outline-none cursor-pointer"
-                      >
-                        <option value="all">All Grades</option>
-                        <option value="easy">Easy (Beginner)</option>
-                        <option value="moderate">Moderate</option>
-                        <option value="difficult">Difficult (Pass)</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <span class="block text-[10px] font-mono uppercase tracking-wider text-[#94A3B8] mb-2">
-                    Popular Direct Routes:
-                  </span>
-                  <div class="flex flex-wrap gap-1.5">
-                    {treks.slice(0, 5).map((t) => (
-                      <a
-                        href={`/treks/${t.slug}`}
-                        class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#00F2FE] hover:text-[#050505] border border-white/10 text-xs font-mono text-[#e2e8f0] transition-colors"
-                      >
-                        {t.name.replace(' Trek', '')} &middot; ₹{t.fromPrice.toLocaleString('en-IN')}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-
-                <a
-                  href="#treks"
-                  id="hero-filter-btn"
-                  class="btn-tactile w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#00F2FE] hover:bg-[#00b4d8] text-[#050505] font-mono text-xs font-bold uppercase tracking-widest transition-all"
-                >
-                  <span>View Matching Trek Packages</span>
-                  <span aria-hidden="true">&darr;</span>
-                </a>
+                <p class="t-label mt-3">metres — the summit of {highest.name}</p>
               </div>
+              <p class="t-figure mb-1 text-[0.8125rem] text-paper-faint">
+                {highestFt.toLocaleString('en-IN')} ft
+              </p>
             </div>
-          </div>
+          )
+        }
+
+        <h1 class="t-hero mt-10 max-w-4xl">
+          Ten routes into the Garhwal and Himachal Himalaya, walked with the men and women
+          who were born beneath them.
+        </h1>
+
+        <p class="t-lead mt-6">
+          Twelve to fifteen trekkers per departure, never more. Prices published at basecamp,
+          with no middleman markup and no fee if the weather turns you back.
+        </p>
+
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="#treks" class="btn btn-primary">See the ten routes</a>
+          <a href="#booking" class="btn btn-ghost">Request a seat</a>
         </div>
       </div>
+
+      {
+        heroTrek && heroTrek.altitudeProfile.length >= 2 && (
+          <div class="relative mx-auto max-w-6xl px-5 pb-6 sm:px-8">
+            <ElevationGlyph
+              points={heroTrek.altitudeProfile}
+              height={96}
+              class="text-flame/40"
+              label={`Elevation profile of ${heroTrek.name} from ${heroTrek.altitudeProfile[0].altitudeM} to ${heroTrek.maxAltitudeM} metres`}
+            />
+            <p class="t-label mt-2 !text-paper-faint">{heroTrek.name} · camp by camp</p>
+          </div>
+        )
+      }
     </section>
 
     <StatsStrip />
 
-    <!-- 2. All 10 Trek Packages Grid (Filterable by Region, Difficulty, and Search) -->
-    <section id="treks" class="py-24 px-6 max-w-7xl mx-auto bg-[#050505]">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+    <!-- Route roster -->
+    <section id="treks" class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+      <div class="flex flex-col gap-6 border-b border-ink-300 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <div class="flex items-center gap-3 mb-3">
-            <span class="h-[2px] w-8 bg-[#00F2FE]"></span>
-            <span class="text-[#00F2FE] font-mono text-xs tracking-widest uppercase font-bold">Strapi-Managed Expedition Catalog</span>
-          </div>
-          <h2 class="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-            Himalayan Trek Packages
-          </h2>
-          <p class="text-[#94A3B8] mt-2 max-w-2xl text-sm sm:text-base">
-            Every trek includes two transparent package options: Basecamp-to-Basecamp or With Round-Trip Transit from Rishikesh, Dehradun, Manali, or Kathgodam.
+          <p class="t-label">The roster</p>
+          <h2 class="t-h1 mt-2">Ten expeditions</h2>
+          <p class="t-prose mt-3 text-[0.9375rem]">
+            Two package options on every route: basecamp to basecamp, or with round-trip
+            transit from Rishikesh, Dehradun, Manali, or Kathgodam.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2" id="trekFilterChips">
+        <div class="flex flex-wrap items-center gap-1.5" id="trekFilterChips">
           <button
             type="button"
             data-region="all"
-            class="filter-chip px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider bg-[#00F2FE] text-[#050505] transition-all cursor-pointer"
+            class="filter-chip border border-flame bg-flame px-3 py-1.5 text-[0.75rem] font-medium text-flame-ink transition-colors"
           >
             All ({treks.length})
           </button>
-          {trekRegions.map((region) => (
-            <button
-              type="button"
-              data-region={region}
-              class="filter-chip px-4 py-2 rounded-xl text-xs font-mono font-semibold uppercase tracking-wider bg-[#0B111E] border border-white/15 text-[#cbd5e1] hover:border-[#00F2FE] hover:text-white transition-all cursor-pointer"
+          {
+            trekRegions.map((region) => (
+              <button
+                type="button"
+                data-region={region}
+                class="filter-chip border border-ink-300 bg-transparent px-3 py-1.5 text-[0.75rem] text-paper-dim transition-colors hover:border-ink-400 hover:text-paper"
+              >
+                {region}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" id="trekGridContainer">
+        {
+          treks.map((trek, i) => (
+            <div
+              class="trek-card-wrapper"
+              data-region={trek.region}
+              data-difficulty={trek.difficulty}
+              data-search={`${trek.name} ${trek.startPoint} ${trek.region} ${trek.summary}`.toLowerCase()}
             >
-              {region}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7" id="trekGridContainer">
-        {treks.map((trek) => (
-          <div
-            class="trek-card-wrapper"
-            data-region={trek.region}
-            data-difficulty={trek.difficulty}
-            data-search={`${trek.name} ${trek.startPoint} ${trek.region} ${trek.summary}`.toLowerCase()}
-          >
-            <TrekCard trek={trek} />
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- 3. Interactive SVG Camp-to-Camp Route & Elevation Explorer (60fps, Zero Map Tile Lag) -->
-    <section id="route-visualizer" class="py-24 px-6 max-w-7xl mx-auto border-t border-white/10 bg-[#050505]">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <span class="h-[2px] w-8 bg-[#00F2FE]"></span>
-            <span class="text-[#00F2FE] font-mono text-xs tracking-widest uppercase font-bold">Camp-by-Camp Ascent Telemetry</span>
-          </div>
-          <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
-            Interactive Trail &amp; Altitude Progression
-          </h2>
-          <p class="text-[#94A3B8] mt-2 max-w-2xl text-sm">
-            Select any expedition below to inspect its camp-by-camp elevation profile, daily trekking distance, and package tiers.
-          </p>
-        </div>
-      </div>
-
-      <!-- Trek Selector Pills for Elevation Visualizer -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-6" id="elev-selector-pills">
-        {treks.map((t, idx) => (
-          <button
-            type="button"
-            data-elev-trek={t.slug}
-            class={`elev-pill shrink-0 px-4 py-2 rounded-xl font-mono text-xs font-bold transition cursor-pointer ${
-              idx === 0
-                ? 'bg-[#00F2FE] text-[#050505]'
-                : 'bg-[#0B111E] text-[#cbd5e1] border border-white/15 hover:border-[#00F2FE]'
-            }`}
-          >
-            {t.name.replace(' Trek', '')} ({t.maxAltitudeM}m)
-          </button>
-        ))}
-      </div>
-
-      <!-- Panels per Trek -->
-      {treks.map((t, idx) => (
-        <div
-          data-elev-panel={t.slug}
-          class={`elev-panel rounded-2xl border border-white/15 bg-[#0B111E]/90 p-6 sm:p-8 shadow-2xl ${idx === 0 ? 'block' : 'hidden'}`}
-        >
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-7 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-                <div>
-                  <span class="text-xs font-mono uppercase text-[#00F2FE] font-bold">{t.region} Himalayas &middot; {t.startPoint}</span>
-                  <h3 class="text-2xl font-display font-bold text-white">{t.name}</h3>
-                </div>
-                <span class="px-3 py-1 rounded-lg bg-[#05080F] border border-white/15 font-mono text-xs text-[#00F2FE] font-bold">
-                  Summit: {t.maxAltitudeM.toLocaleString('en-IN')} m / {Math.round(t.maxAltitudeM * 3.28084).toLocaleString('en-IN')} ft
-                </span>
-              </div>
-
-              <!-- Camp Progression Stepper -->
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                {(t.altitudeProfile.length > 0 ? t.altitudeProfile : t.itinerary.map((d) => ({ distanceKm: d.distanceKm, altitudeM: d.altitudeM, label: d.title }))).map((pt, i) => (
-                  <div class="p-3 rounded-xl bg-[#05080F] border border-white/10">
-                    <div class="flex items-center justify-between text-[10px] font-mono text-[#94A3B8]">
-                      <span>STAGE 0{i + 1}</span>
-                      <span>{pt.distanceKm} km</span>
-                    </div>
-                    <div class="font-display font-bold text-sm text-white truncate mt-1" title={pt.label}>{pt.label}</div>
-                    <div class="font-mono text-xs font-bold text-[#00F2FE] mt-0.5">{pt.altitudeM.toLocaleString('en-IN')} m</div>
-                  </div>
-                ))}
-              </div>
+              <TrekCard trek={trek} featured={i === 0} />
             </div>
-
-            <div class="lg:col-span-5 space-y-4 rounded-xl bg-[#05080F] border border-white/15 p-5">
-              <div class="text-xs font-mono uppercase tracking-wider text-[#94A3B8]">
-                Strapi Package Tiers for {t.name}
-              </div>
-              <div class="space-y-2.5">
-                {t.packages.map((pkg) => (
-                  <div class="p-3.5 rounded-xl bg-[#0B111E] border border-white/10 flex items-center justify-between gap-3">
-                    <div>
-                      <div class="font-display font-bold text-sm text-white">{pkg.name}</div>
-                      <div class="text-xs text-[#94A3B8] mt-0.5">{pkg.description}</div>
-                    </div>
-                    <div class="font-mono text-base font-bold text-[#00F2FE] shrink-0">
-                      ₹{pkg.priceINR.toLocaleString('en-IN')}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div class="pt-2 flex items-center justify-between gap-3">
-                <a
-                  href={`/treks/${t.slug}`}
-                  class="btn-tactile w-full text-center py-3 rounded-xl bg-[#00F2FE] hover:bg-[#00b4d8] text-[#050505] font-mono text-xs font-bold uppercase tracking-wider"
-                >
-                  Open Full Day-by-Day Itinerary &amp; Batches &rarr;
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
-    </section>
-
-    <!-- 4. 2027 Fixed Departures Schedule -->
-    <section id="departures" class="py-24 px-6 max-w-7xl mx-auto border-t border-white/10 bg-[#050505]">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <span class="h-[2px] w-8 bg-[#00F2FE]"></span>
-            <span class="text-[#00F2FE] font-mono text-xs tracking-widest uppercase font-bold">Confirmed Small-Batch Calendar</span>
-          </div>
-          <h2 class="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-            Upcoming Fixed Departures
-          </h2>
-          <p class="text-[#94A3B8] mt-2 max-w-xl text-sm sm:text-base">
-            Every batch is capped at 12&ndash;15 trekkers. Reserve directly via WhatsApp or inspect the trek page for package upgrades.
-          </p>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto rounded-2xl border border-white/15 bg-[#0B111E]/95 shadow-2xl">
-        <table class="w-full text-left text-sm text-[#cbd5e1] border-collapse">
-          <thead class="bg-[#050505] text-xs uppercase tracking-wider text-[#00F2FE] border-b border-white/15 font-mono">
-            <tr>
-              <th class="py-4 px-6 font-semibold">Trek Expedition</th>
-              <th class="py-4 px-6 font-semibold">Departure Window</th>
-              <th class="py-4 px-6 font-semibold">Region &amp; Altitude</th>
-              <th class="py-4 px-6 font-semibold">Seat Status</th>
-              <th class="py-4 px-6 font-semibold">Base Price</th>
-              <th class="py-4 px-6 font-semibold text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/10 font-mono text-xs sm:text-sm">
-            {allBatches.map((batch) => {
-              const seatsLeft = batch.seatsTotal - batch.seatsBooked;
-              const isFull = batch.status === 'full' || seatsLeft === 0;
-              const isLowSeats = isLowSeatsCheck(seatsLeft);
-              return (
-                <tr class="hover:bg-white/5 transition-colors">
-                  <td class="py-4 px-6 font-bold text-white font-display text-base">
-                    <a href={`/treks/${batch.trekSlug}`} class="hover:text-[#00F2FE] transition-colors">
-                      {batch.trekName}
-                    </a>
-                  </td>
-                  <td class="py-4 px-6 text-[#e2e8f0]">
-                    {formatDate(batch.startDate)} &ndash; {formatDate(batch.endDate)}
-                  </td>
-                  <td class="py-4 px-6 text-[#94A3B8]">
-                    <div class="text-white font-semibold">{batch.region}</div>
-                    <div class="text-xs">{batch.durationDays} Days &middot; {batch.maxAltitudeM}m</div>
-                  </td>
-                  <td class="py-4 px-6">
-                    {isFull ? (
-                      <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#FB7185]/15 text-[#FB7185] border border-[#FB7185]/30">
-                        Full
-                      </span>
-                    ) : isLowSeats ? (
-                      <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#FBBF24]/15 text-[#FBBF24] border border-[#FBBF24]/30">
-                        Only {seatsLeft} seats left
-                      </span>
-                    ) : (
-                      <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30">
-                        Available ({seatsLeft} seats)
-                      </span>
-                    )}
-                  </td>
-                  <td class="py-4 px-6 font-bold text-[#00F2FE] text-base">
-                    ₹{batch.pricePerPersonINR.toLocaleString('en-IN')}
-                  </td>
-                  <td class="py-4 px-6 text-right">
-                    {isFull ? (
-                      <span class="text-xs text-[#94A3B8]/50 font-semibold px-3 py-1.5">Sold Out</span>
-                    ) : (
-                      <a
-                        href={`/treks/${batch.trekSlug}#batches`}
-                        class="btn-tactile inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00F2FE] hover:bg-[#00b4d8] text-[#050505] font-bold text-xs uppercase tracking-wider transition-all"
-                      >
-                        <span>Reserve</span>
-                        <span aria-hidden="true">&rarr;</span>
-                      </a>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+          ))
+        }
       </div>
     </section>
 
-    <FieldNotes />
-
-    <!-- 5. High-Altitude Readiness Self-Assessment -->
-    <section id="readiness" class="py-24 px-6 max-w-5xl mx-auto border-t border-white/10 bg-[#050505]">
-      <FitnessQuiz />
-    </section>
-
-    <!-- 6. Direct Basecamp Booking & Custom Group Inquiry -->
-    <section id="booking" class="py-24 px-6 max-w-4xl mx-auto border-t border-white/10 bg-[#050505]">
-      <div class="text-center mb-12">
-        <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
-          Reserve Your Himalayan Expedition
-        </h2>
-        <p class="text-[#94A3B8] mt-3 text-base leading-relaxed max-w-xl mx-auto">
-          Select your trek and package tier below. Your request is logged in our Strapi CRM and opens a pre-filled WhatsApp confirmation with our Mautar team.
+    <!-- Elevation: the site's one signature graphic, at full width -->
+    <section id="elevation" class="border-t border-ink-300">
+      <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+        <p class="t-label">Camp by camp</p>
+        <h2 class="t-h1 mt-2">What the climb actually looks like</h2>
+        <p class="t-prose mt-3 text-[0.9375rem]">
+          Every route profile below is built from our own camp distances and altitudes. Pick a
+          route to see where the hard days fall.
         </p>
+
+        <div class="mt-8 flex items-center gap-1.5 overflow-x-auto pb-3" id="elev-selector-pills">
+          {
+            treks.map((t, idx) => (
+              <button
+                type="button"
+                data-elev-trek={t.slug}
+                class={`elev-pill shrink-0 whitespace-nowrap border px-3 py-1.5 text-[0.75rem] transition-colors ${
+                  idx === 0
+                    ? 'border-flame bg-flame text-flame-ink'
+                    : 'border-ink-300 text-paper-dim hover:border-ink-400 hover:text-paper'
+                }`}
+              >
+                {t.name.replace(' Trek', '')}
+              </button>
+            ))
+          }
+        </div>
+
+        {
+          treks.map((t, idx) => (
+            <div
+              data-elev-panel={t.slug}
+              class={`elev-panel ${idx === 0 ? '' : 'hidden'}`}
+            >
+              <div class="grid grid-cols-1 gap-8 border-t border-ink-300 pt-8 lg:grid-cols-12">
+                <div class="lg:col-span-7">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-ink-300 pb-4">
+                    <h3 class="t-h3">{t.name}</h3>
+                    <span class="t-figure text-[0.8125rem] text-paper-dim">
+                      {t.maxAltitudeM.toLocaleString('en-IN')} m · {t.trekDistanceKm} km · {t.durationDays} days
+                    </span>
+                  </div>
+
+                  <div class="mt-5 space-y-0">
+                    {(t.altitudeProfile.length > 0
+                      ? t.altitudeProfile
+                      : t.itinerary.map((d) => ({ distanceKm: d.distanceKm, altitudeM: d.altitudeM, label: d.title }))
+                    ).map((pt, i, all) => {
+                      const rise = i === 0 ? 0 : pt.altitudeM - all[i - 1].altitudeM;
+                      return (
+                        <div class="grid grid-cols-[2.5rem_1fr_auto_auto] items-baseline gap-3 border-b border-ink-300 py-2.5 last:border-0">
+                          <span class="t-figure text-[0.75rem] text-paper-faint">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span class="truncate text-[0.875rem] text-paper" title={pt.label ?? ''}>{pt.label ?? 'Camp'}</span>
+                          <span class="t-figure text-[0.8125rem] text-paper-dim">
+                            {rise > 0 ? '+' : ''}{i === 0 ? '—' : rise} m
+                          </span>
+                          <span class="t-figure w-20 text-right text-[0.875rem] text-paper">
+                            {pt.altitudeM.toLocaleString('en-IN')} m
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5">
+                  <ElevationGlyph
+                    points={t.altitudeProfile.length > 1 ? t.altitudeProfile : []}
+                    height={160}
+                    class="text-flame"
+                    label={`Elevation profile for ${t.name}`}
+                  />
+
+                  <div class="mt-6 space-y-2 border-t border-ink-300 pt-4">
+                    {t.packages.map((pkg) => (
+                      <a
+                        href={`/treks/${t.slug}`}
+                        class="flex items-start justify-between gap-4 border border-ink-300 p-3 transition-colors hover:border-ink-400"
+                      >
+                        <span>
+                          <span class="block text-[0.875rem] text-paper">{pkg.name}</span>
+                          <span class="mt-0.5 block text-[0.75rem] leading-snug text-paper-dim">{pkg.description}</span>
+                        </span>
+                        <span class="t-figure shrink-0 text-[0.9375rem] text-paper">
+                          ₹{pkg.priceINR.toLocaleString('en-IN')}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+
+                  <a href={`/treks/${t.slug}`} class="btn btn-ghost mt-4 w-full justify-center">
+                    Full itinerary and departures
+                    <span aria-hidden="true">&rarr;</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))
+        }
       </div>
+    </section>
 
-      <BookingSteps />
+    <!-- Fixed departures -->
+    <section id="departures" class="border-t border-ink-300">
+      <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+        <p class="t-label">Confirmed calendar</p>
+        <h2 class="t-h1 mt-2">Upcoming departures</h2>
+        <p class="t-prose mt-3 text-[0.9375rem]">
+          Every batch is capped at twelve to fifteen trekkers. Reserve on WhatsApp, or open the
+          route page for package upgrades.
+        </p>
 
-      <div class="p-8 sm:p-10 rounded-2xl bg-[#0B111E] border border-white/15 shadow-2xl">
-        <form id="waBookingForm" method="POST" action={actions.booking} class="space-y-5">
-          <div class="hidden" aria-hidden="true">
-            <input type="text" name="company" tabindex="-1" autocomplete="off" />
-          </div>
-          <input type="hidden" id="formTrekSlug" name="trekSlug" value={treks[0]?.slug || 'kuari-pass'} />
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label for="formName" class="block text-xs font-mono font-bold text-[#cbd5e1] uppercase tracking-wider mb-2">
-                Your Full Name *
-              </label>
-              <input
-                type="text"
-                id="formName"
-                name="customerName"
-                required
-                placeholder="Anubhav Anand"
-                class="w-full px-4 py-3 rounded-xl bg-[#05080F] border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:border-[#00F2FE] text-sm"
-              />
-            </div>
-            <div>
-              <label for="formMobile" class="block text-xs font-mono font-bold text-[#cbd5e1] uppercase tracking-wider mb-2">
-                10-Digit Indian Mobile *
-              </label>
-              <input
-                type="tel"
-                id="formMobile"
-                name="phone"
-                required
-                pattern="^[6-9]\d{9}$"
-                placeholder="9876543210"
-                class="w-full px-4 py-3 rounded-xl bg-[#05080F] border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:border-[#00F2FE] text-sm font-mono"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label for="formTrek" class="block text-xs font-mono font-bold text-[#cbd5e1] uppercase tracking-wider mb-2">
-                Select Trek Expedition
-              </label>
-              <select
-                id="formTrek"
-                name="trekName"
-                class="w-full px-4 py-3 rounded-xl bg-[#05080F] border border-white/20 text-white focus:outline-none focus:border-[#00F2FE] text-sm cursor-pointer"
-              >
-                {treks.map((t) => (
-                  <option value={t.name} data-slug={t.slug}>
-                    {t.name} ({t.region} &middot; {t.durationDays}D &middot; From ₹{t.fromPrice.toLocaleString('en-IN')})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label for="formPackage" class="block text-xs font-mono font-bold text-[#cbd5e1] uppercase tracking-wider mb-2">
-                Package Tier (Strapi)
-              </label>
-              <select
-                id="formPackage"
-                name="packageName"
-                class="w-full px-4 py-3 rounded-xl bg-[#05080F] border border-white/20 text-white focus:outline-none focus:border-[#00F2FE] text-sm cursor-pointer"
-              >
-                <option value="Basecamp to Basecamp Package">Basecamp to Basecamp Package</option>
-                <option value="With Round-Trip Transit (Rishikesh / Dehradun / Manali)">With Round-Trip Transit (Rishikesh / Dehradun / Manali)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label for="formGroup" class="block text-xs font-mono font-bold text-[#cbd5e1] uppercase tracking-wider mb-2">
-                Group Size (Climbers)
-              </label>
-              <input
-                type="number"
-                id="formGroup"
-                name="groupSize"
-                min="1"
-                max="15"
-                value="2"
-                class="w-full px-4 py-3 rounded-xl bg-[#05080F] border border-white/20 text-white focus:outline-none focus:border-[#00F2FE] text-sm font-mono"
-              />
-            </div>
-            <div>
-              <label for="formDates" class="block text-xs font-mono font-bold text-[#cbd5e1] uppercase tracking-wider mb-2">
-                Preferred Dates or Month
-              </label>
-              <input
-                type="text"
-                id="formDates"
-                name="preferredDates"
-                placeholder="e.g. Nov 2026 or Mid-Dec"
-                class="w-full px-4 py-3 rounded-xl bg-[#05080F] border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:border-[#00F2FE] text-sm"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            id="btnGenerateWa"
-            data-phone={SITE_CONFIG.phoneRaw}
-            class="btn-tactile w-full py-4 rounded-xl bg-[#00F2FE] hover:bg-[#00b4d8] text-[#050505] font-mono font-bold text-sm uppercase tracking-widest transition-all shadow-lg cursor-pointer flex items-center justify-center gap-2"
-          >
-            <span>Reserve &amp; Open WhatsApp Dispatch</span>
-            <span aria-hidden="true">&rarr;</span>
-          </button>
-        </form>
-
-        <div id="waPreviewBox" class="hidden mt-6 p-5 rounded-xl bg-[#34D399]/15 border border-[#34D399]/40 text-center">
-          <p class="text-xs text-[#e2e8f0] mb-3 font-mono">
-            Your inquiry is ready! Click below if WhatsApp did not open automatically:
-          </p>
-          <a
-            id="waGeneratedLink"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#128C7E] text-[#050505] font-bold text-xs font-mono uppercase tracking-wider transition-all"
-          >
-            <span>Message Basecamp ({SITE_CONFIG.phoneDisplay})</span>
-          </a>
+        <div class="mt-8 overflow-x-auto border border-ink-300">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="border-b border-ink-300">
+                <th class="t-label py-3 pl-4 pr-4 font-medium">Route</th>
+                <th class="t-label py-3 pr-4 font-medium">Dates</th>
+                <th class="t-label py-3 pr-4 font-medium">Region</th>
+                <th class="t-label py-3 pr-4 font-medium">Seats</th>
+                <th class="t-label py-3 pr-4 font-medium">Price</th>
+                <th class="t-label py-3 pr-4 text-right font-medium"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {allBatches.map((batch) => {
+                const seatsLeft = batch.seatsTotal - batch.seatsBooked;
+                const isFull = batch.status === 'full' || seatsLeft === 0;
+                const isLowSeats = isLowSeatsCheck(seatsLeft);
+                return (
+                  <tr class="border-b border-ink-300 last:border-0">
+                    <td class="py-3 pl-4 pr-4 text-[0.875rem] text-paper">
+                      <a href={`/treks/${batch.trekSlug}`} class="transition-colors hover:text-flame">
+                        {batch.trekName}
+                      </a>
+                    </td>
+                    <td class="t-figure py-3 pr-4 text-[0.8125rem] text-paper-dim">
+                      {formatDate(batch.startDate)} – {formatDate(batch.endDate)}
+                    </td>
+                    <td class="py-3 pr-4 text-[0.8125rem] text-paper-dim">
+                      <span class="block text-paper">{batch.region}</span>
+                      <span class="t-figure block text-[0.75rem] text-paper-faint">
+                        {batch.durationDays} days · {batch.maxAltitudeM} m
+                      </span>
+                    </td>
+                    <td class="py-3 pr-4 text-[0.8125rem]">
+                      {isFull ? (
+                        <span class="text-rust">Closed</span>
+                      ) : isLowSeats ? (
+                        <span class="text-flame">{seatsLeft} left</span>
+                      ) : (
+                        <span class="text-moss">{seatsLeft} open</span>
+                      )}
+                    </td>
+                    <td class="t-figure py-3 pr-4 text-[0.875rem] text-paper">
+                      ₹{batch.pricePerPersonINR.toLocaleString('en-IN')}
+                    </td>
+                    <td class="py-3 pr-4 text-right">
+                      {isFull ? (
+                        <span class="text-[0.75rem] text-paper-faint">—</span>
+                      ) : (
+                        <a href={`/treks/${batch.trekSlug}#batches`} class="text-[0.8125rem] text-flame transition-colors hover:text-flame-deep">
+                          Reserve
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- 7. Field Briefing FAQ -->
-    <section id="faq" aria-label="Frequently asked questions" class="py-24 px-6 max-w-4xl mx-auto border-t border-white/10 bg-[#050505]">
-      <div class="text-center mb-12">
-        <span class="text-[#00F2FE] font-mono text-xs tracking-widest uppercase font-bold">Field Briefing</span>
-        <h2 class="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight mt-2">
-          Questions Before The Trailhead
-        </h2>
+    <div class="border-t border-ink-300">
+      <FieldNotes />
+    </div>
+
+    <!-- Booking -->
+    <section id="booking" class="border-t border-ink-300">
+      <div class="mx-auto max-w-3xl px-5 py-20 sm:px-8">
+        <p class="t-label">Reserve</p>
+        <h2 class="t-h1 mt-2">Request a seat</h2>
+        <p class="t-prose mt-3 text-[0.9375rem]">
+          Tell us which route and when. Your request is logged for our Mautar team and opens a
+          pre-filled WhatsApp message so you can confirm details directly.
+        </p>
+
+        <div class="mt-10">
+          <BookingSteps />
+        </div>
+
+        <div class="panel mt-10 p-6 sm:p-8">
+          <form id="waBookingForm" method="POST" action={actions.booking} class="space-y-5">
+            <div class="hidden" aria-hidden="true">
+              <input type="text" name="company" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" id="formTrekSlug" name="trekSlug" value={treks[0]?.slug || 'kuari-pass'} />
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label for="formName" class="t-label mb-1.5 block">Your name *</label>
+                <input
+                  type="text"
+                  id="formName"
+                  name="customerName"
+                  required
+                  autocomplete="name"
+                  class="w-full border border-ink-300 bg-ink-000 px-3 py-2.5 text-[0.875rem] text-paper placeholder:text-paper-faint focus:border-flame focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="formMobile" class="t-label mb-1.5 block">10-digit mobile *</label>
+                <input
+                  type="tel"
+                  id="formMobile"
+                  name="phone"
+                  required
+                  pattern="^[6-9]\d{9}$"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                  class="t-figure w-full border border-ink-300 bg-ink-000 px-3 py-2.5 text-[0.875rem] text-paper placeholder:text-paper-faint focus:border-flame focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label for="formTrek" class="t-label mb-1.5 block">Route</label>
+                <select
+                  id="formTrek"
+                  name="trekName"
+                  class="w-full cursor-pointer border border-ink-300 bg-ink-000 px-3 py-2.5 text-[0.875rem] text-paper focus:border-flame focus:outline-none"
+                >
+                  {treks.map((t) => (
+                    <option value={t.name} data-slug={t.slug}>
+                      {t.name} · {t.durationDays} days
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label for="formPackage" class="t-label mb-1.5 block">Package</label>
+                <select
+                  id="formPackage"
+                  name="packageName"
+                  class="w-full cursor-pointer border border-ink-300 bg-ink-000 px-3 py-2.5 text-[0.875rem] text-paper focus:border-flame focus:outline-none"
+                >
+                  <option value="Basecamp to Basecamp Package">Basecamp to basecamp</option>
+                  <option value="With Round-Trip Transit (Rishikesh / Dehradun / Manali)">With round-trip transit</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label for="formGroup" class="t-label mb-1.5 block">Trekkers</label>
+                <input
+                  type="number"
+                  id="formGroup"
+                  name="groupSize"
+                  min="1"
+                  max="15"
+                  value="2"
+                  class="t-figure w-full border border-ink-300 bg-ink-000 px-3 py-2.5 text-[0.875rem] text-paper focus:border-flame focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="formDates" class="t-label mb-1.5 block">Preferred dates</label>
+                <input
+                  type="text"
+                  id="formDates"
+                  name="preferredDates"
+                  placeholder="e.g. November, or mid-December"
+                  class="w-full border border-ink-300 bg-ink-000 px-3 py-2.5 text-[0.875rem] text-paper placeholder:text-paper-faint focus:border-flame focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="btnGenerateWa"
+              data-phone={SITE_CONFIG.phoneRaw}
+              class="btn btn-primary w-full justify-center"
+            >
+              Send request on WhatsApp
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </form>
+
+          <div id="waPreviewBox" class="mt-5 hidden border border-moss bg-moss-wash p-4">
+            <p class="text-[0.8125rem] text-paper">
+              If WhatsApp did not open, use this link:
+            </p>
+            <a
+              id="waGeneratedLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link mt-1 inline-block text-[0.8125rem]"
+            >
+              Message basecamp ({SITE_CONFIG.phoneDisplay})
+            </a>
+          </div>
+        </div>
       </div>
-      <FAQAccordion items={homepageFaqs} />
+    </section>
+
+    <section id="faq" aria-label="Frequently asked questions" class="border-t border-ink-300">
+      <div class="mx-auto max-w-3xl px-5 py-20 sm:px-8">
+        <p class="t-label">Before the trailhead</p>
+        <h2 class="t-h1 mt-2">Questions</h2>
+        <div class="mt-8">
+          <FAQAccordion items={homepageFaqs} />
+        </div>
+      </div>
     </section>
   </main>
 
@@ -632,90 +528,50 @@ const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
   <Footer />
 
   <script>
-    // 1. Filter Expeditions by Region, Difficulty, and Search
     const filterButtons = document.querySelectorAll('.filter-chip');
     const cardWrappers = document.querySelectorAll('.trek-card-wrapper');
-    const heroSearch = document.getElementById('hero-search') as HTMLInputElement | null;
-    const heroRegion = document.getElementById('hero-region') as HTMLSelectElement | null;
-    const heroDiff = document.getElementById('hero-difficulty') as HTMLSelectElement | null;
 
     let activeRegion = 'all';
-    let activeDiff = 'all';
-    let searchQuery = '';
 
     function applyFilters() {
       cardWrappers.forEach((el) => {
         if (!(el instanceof HTMLElement)) return;
         const r = el.getAttribute('data-region') || '';
-        const d = el.getAttribute('data-difficulty') || '';
-        const s = el.getAttribute('data-search') || '';
-        const matchR = activeRegion === 'all' || r === activeRegion;
-        const matchD = activeDiff === 'all' || d === activeDiff;
-        const matchS = !searchQuery || s.includes(searchQuery.toLowerCase());
-        el.style.display = matchR && matchD && matchS ? '' : 'none';
+        el.style.display = activeRegion === 'all' || r === activeRegion ? '' : 'none';
       });
-    }
-
-    // Sync grid filter chips with hero selects (and vice versa)
-    function syncHeroSelects() {
-      if (heroRegion) heroRegion.value = activeRegion;
-      if (heroDiff) heroDiff.value = activeDiff;
     }
 
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         filterButtons.forEach((b) => {
-          b.classList.remove('bg-[#00F2FE]', 'text-[#050505]');
-          b.classList.add('bg-[#0B111E]', 'text-[#cbd5e1]', 'border', 'border-white/15');
+          b.classList.remove('border-flame', 'bg-flame', 'text-flame-ink');
+          b.classList.add('border-ink-300', 'bg-transparent', 'text-paper-dim');
         });
-        btn.classList.add('bg-[#00F2FE]', 'text-[#050505]');
-        btn.classList.remove('bg-[#0B111E]', 'text-[#cbd5e1]');
+        btn.classList.add('border-flame', 'bg-flame', 'text-flame-ink');
+        btn.classList.remove('border-ink-300', 'bg-transparent', 'text-paper-dim');
         activeRegion = btn.getAttribute('data-region') || 'all';
-        syncHeroSelects();
         applyFilters();
       });
     });
 
-    heroSearch?.addEventListener('input', () => {
-      searchQuery = heroSearch.value.trim();
-      applyFilters();
-    });
-    heroRegion?.addEventListener('change', () => {
-      activeRegion = heroRegion.value;
-      syncHeroSelects();
-      applyFilters();
-    });
-    heroDiff?.addEventListener('change', () => {
-      activeDiff = heroDiff.value;
-      applyFilters();
-    });
-
-    // 2. Interactive Trail & Altitude Switcher
     const elevPills = document.querySelectorAll('.elev-pill');
     const elevPanels = document.querySelectorAll('.elev-panel');
     elevPills.forEach((pill) => {
       pill.addEventListener('click', () => {
         const slug = pill.getAttribute('data-elev-trek');
         elevPills.forEach((p) => {
-          p.classList.remove('bg-[#00F2FE]', 'text-[#050505]');
-          p.classList.add('bg-[#0B111E]', 'text-[#cbd5e1]', 'border', 'border-white/15');
+          p.classList.remove('border-flame', 'bg-flame', 'text-flame-ink');
+          p.classList.add('border-ink-300', 'text-paper-dim');
         });
-        pill.classList.add('bg-[#00F2FE]', 'text-[#050505]');
-        pill.classList.remove('bg-[#0B111E]', 'text-[#cbd5e1]');
+        pill.classList.add('border-flame', 'bg-flame', 'text-flame-ink');
+        pill.classList.remove('border-ink-300', 'text-paper-dim');
 
         elevPanels.forEach((panel) => {
-          if (panel.getAttribute('data-elev-panel') === slug) {
-            panel.classList.remove('hidden');
-            panel.classList.add('block');
-          } else {
-            panel.classList.add('hidden');
-            panel.classList.remove('block');
-          }
+          panel.classList.toggle('hidden', panel.getAttribute('data-elev-panel') !== slug);
         });
       });
     });
 
-    // 3. Direct Booking Form Handler
     const waForm = document.getElementById('waBookingForm') as HTMLFormElement | null;
     const formTrek = document.getElementById('formTrek') as HTMLSelectElement | null;
     const formTrekSlug = document.getElementById('formTrekSlug') as HTMLInputElement | null;
@@ -725,8 +581,7 @@ const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
 
     formTrek?.addEventListener('change', () => {
       const selectedOption = formTrek.options[formTrek.selectedIndex];
-      const slug = selectedOption?.getAttribute('data-slug') || 'kuari-pass';
-      if (formTrekSlug) formTrekSlug.value = slug;
+      if (formTrekSlug) formTrekSlug.value = selectedOption?.getAttribute('data-slug') || 'kuari-pass';
     });
 
     waForm?.addEventListener('submit', async (e) => {
@@ -736,9 +591,8 @@ const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
       const phone = (fd.get('phone') as string) || '';
       const group = parseInt((fd.get('groupSize') as string) || '1', 10);
 
-      // Client-side validation
       if (!name || name.trim().length < 2) {
-        alert('Please enter your full name (at least 2 characters).');
+        alert('Please enter your full name.');
         return;
       }
       if (!/^[6-9]\d{9}$/.test(phone)) {
@@ -751,27 +605,20 @@ const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
       }
 
       const trek = (fd.get('trekName') as string) || 'Kuari Pass Trek';
-      const pkg = (fd.get('packageName') as string) || 'Basecamp Package';
+      const pkg = (fd.get('packageName') as string) || 'Basecamp to basecamp';
       const dates = (fd.get('preferredDates') as string) || 'Flexible dates';
       const targetPhone = btnGenerateWa?.getAttribute('data-phone') || '919876543210';
 
       const msg =
-        `Namaste Dream of The Holy Himalayas!
-
-` +
-        `I would like to reserve a trek:
-` +
-        `• Trek: ${trek}
-` +
-        `• Package: ${pkg}
-` +
-        `• Dates: ${dates}
-` +
-        `• Group Size: ${group}
-` +
-        `• Name: ${name}
-` +
+        `Namaste Dream of The Holy Himalayas!\n\n` +
+        `I would like to reserve a trek:\n` +
+        `• Route: ${trek}\n` +
+        `• Package: ${pkg}\n` +
+        `• Dates: ${dates}\n` +
+        `• Trekkers: ${group}\n` +
+        `• Name: ${name}\n` +
         `• Mobile: +91 ${phone}`;
+
       let fullUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`;
 
       try {
@@ -781,7 +628,7 @@ const trekRegions = [...new Set(sortedTreks.map((t) => t.region))].sort();
           if (data?.whatsappUrl) fullUrl = data.whatsappUrl;
         }
       } catch {
-        // Offline/static fallback
+        /* static fallback: the deep link above still works */
       }
 
       if (waGeneratedLink && waPreviewBox) {

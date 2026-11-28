@@ -1,268 +1,183 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import GlassNav from '../components/GlassNav.astro';
+import SiteNav from '../components/SiteNav.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
 import Footer from '../components/Footer.astro';
+import RouteImage from '../components/RouteImage.astro';
 import { SITE_CONFIG } from '../config/site';
 
-// Core values and telemetry for Swiss Editorial spread
-const values = [
+/* Descriptions of policy and provenance. Figures here are either stated by the
+   agency or derived from its own operations — no unverifiable tallies. */
+const pillars = [
   {
-    code: "01 / ORIGIN",
-    title: "Native Mautar Lineage",
-    desc: "Our basecamp and operational headquarters reside in Village Mautar, perched in the high valleys of Uttarkashi. We do not operate via remote agency desks. We live where the trails begin.",
-    metric: "1,950m",
-    metricLabel: "Basecamp Datum"
+    title: 'Born in Mautar',
+    body: 'The basecamp and the guides both live in Village Mautar, in the Upper Bhagirathi basin. Nobody commutes in from a city desk to run a trip.',
+    figure: '1,950 m',
+    figureLabel: 'Basecamp altitude',
   },
   {
-    code: "02 / RIGOR",
-    title: "Nehru Institute Certified",
-    desc: "Every lead expedition leader holds certification from the Nehru Institute of Mountaineering (NIM) alongside international Wilderness First Responder credentials.",
-    metric: "100%",
-    metricLabel: "NIM / WFR Certified"
+    title: 'NIM and WFR certified',
+    body: 'Leads hold Nehru Institute of Mountaineering certification and are trained wilderness first responders.',
+    figure: '100%',
+    figureLabel: 'Certified leadership',
   },
   {
-    code: "03 / INTIMACY",
-    title: "Strict Micro-Batches",
-    desc: "Commercial syndicates herd 35 to 40 people on fragile alpine passes. We enforce a strict maximum ceiling of 8 to 12 climbers per departure with a 1:4 guide ratio.",
-    metric: "1:4",
-    metricLabel: "Guide to Climber Ratio"
+    title: 'Batches held small',
+    body: 'Twelve to fifteen trekkers, never more. The ceiling is a safety ratio before it is anything else, and it is not raised to fill a calendar.',
+    figure: '12–15',
+    figureLabel: 'Per departure',
   },
   {
-    code: "04 / ECOLOGY",
-    title: "Leave No Trace Accord",
-    desc: "Every expedition carries down all waste plus ten percent additional trail debris. High-altitude meadows (bugyals) are preserved for the pastoralists who share them.",
-    metric: "-10%",
-    metricLabel: "Net Waste Footprint"
-  }
+    title: 'Nothing left behind',
+    body: 'Every expedition carries out all of its waste plus additional debris from the trail. The high meadows are shared with the people who graze them.',
+    figure: '-10%',
+    figureLabel: 'Net waste',
+  },
 ];
 
 const credentials = [
-  { label: "Nehru Institute of Mountaineering", sub: "Advance Mountaineering & Method of Instruction (MOI)" },
-  { label: "Wilderness Medical Associates", sub: "Wilderness First Responder (WFR) & CPR" },
-  { label: "Uttarakhand Tourism Development Board", sub: "Authorized High-Altitude Expedition Operator" },
-  { label: "Indian Mountaineering Foundation (IMF)", sub: "Registered Technical Alpine Guides" }
+  { label: 'Nehru Institute of Mountaineering', sub: 'Advance Mountaineering & Method of Instruction' },
+  { label: 'Wilderness Medical Associates', sub: 'Wilderness First Responder & CPR' },
+  { label: 'Uttarakhand Tourism Development Board', sub: 'Registered high-altitude operator' },
+  { label: 'Indian Mountaineering Foundation', sub: 'Registered technical alpine guides' },
+];
+
+const fieldKit = [
+  ['Medical oxygen', '2 cylinders per 8 trekkers'],
+  ['Pulse oximeters', 'Readings twice a day'],
+  ['Tents', 'Four-season, rated to −25 °C'],
+  ['Radio', 'VHF relay to the Mautar basecamp'],
+  ['Waste', 'Everything carried out, plus extra'],
 ];
 ---
 
 <Layout
-  title="Our Alpine Heritage | Dream of The Holy Himalayas"
-  description="Twelve years of guiding from Village Mautar. Meet the NIM and WFR certified guides, the medical protocols and the leave-no-trace accord behind every departure."
+  title="About | Dream of The Holy Himalayas"
+  description="A trekking agency run from Village Mautar, Uttarkashi, by guides raised in the valleys around it. NIM and WFR certified, batches held at twelve to fifteen."
 >
-  <GlassNav />
+  <SiteNav />
 
-  <main class="pt-28 pb-24 bg-[#050505] min-h-screen text-ink font-body">
-    
-    <!-- Hero Section: Swiss Editorial Style -->
-    <section class="relative px-6 max-w-7xl mx-auto mb-20">
-      <div class="flex items-center gap-3 mb-4">
-        <span class="h-[2px] w-8 bg-[#00f2fe]"></span>
-        <span class="text-[#00f2fe] font-mono text-xs tracking-widest uppercase font-bold">Provenance and Philosophy</span>
+  <main id="main" class="pb-24 pt-14">
+    <header class="border-b border-ink-300">
+      <div class="mx-auto max-w-6xl px-5 pb-12 pt-16 sm:px-8 sm:pt-20">
+        <p class="t-label">Mautar · Uttarkashi</p>
+        <h1 class="t-hero mt-4 max-w-4xl">
+          The mountain is not conquered. It permits us.
+        </h1>
+        <p class="t-lead mt-6">
+          Founded by guides from a single Uttarkashi village. We came up on these ridges
+          before we guided anyone along them, and that order still decides how we run a trip.
+        </p>
       </div>
-      
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end pb-12 border-b border-white/10">
-        <div class="lg:col-span-8">
-          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-black text-white tracking-tight leading-[1.05]">
-            ROOTED IN THE SACRED RIDGES OF UTTARKASHI
-          </h1>
-        </div>
-        <div class="lg:col-span-4">
-          <p class="text-silver text-base sm:text-lg leading-relaxed font-light">
-            Founded by multi-generational mountain guides from Village Mautar. We believe true Himalayan intimacy is earned through small groups, generational respect, and uncompromising safety.
-          </p>
-        </div>
-      </div>
-    </section>
+    </header>
 
-    <!-- Editorial Visual Spread: Dual Split Hero Imagery -->
-    <section class="max-w-7xl mx-auto px-6 mb-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        
-        <!-- Large Photo Card -->
-        <div class="lg:col-span-8 relative rounded-2xl overflow-hidden border border-white/10 min-h-[420px] lg:min-h-[520px] shadow-2xl group">
-          <img 
-            src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1600&auto=format&fit=crop" 
-            alt="Mautar native guides leading ridge traverse in Garhwal Himalayas" 
-            class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+    <section class="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+      <div class="grid grid-cols-1 items-stretch gap-px border border-ink-300 bg-ink-300 lg:grid-cols-12">
+        <div class="relative min-h-[320px] overflow-hidden bg-ink-200 lg:col-span-7">
+          <RouteImage
+            variant="ridge"
+            alt="Ridge line in the Upper Bhagirathi basin above Village Mautar"
+            class="absolute inset-0 h-full w-full object-cover"
             loading="eager"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-transparent"></div>
-          
-          <div class="absolute bottom-6 left-6 right-6 p-6 rounded-xl bg-[#050505]/80 backdrop-blur-md border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div class="text-[10px] font-mono text-[#00f2fe] uppercase tracking-widest font-bold">Geographic Lineage</div>
-              <div class="text-white font-display text-lg font-bold">Village Mautar, Upper Bhagirathi Basin</div>
-            </div>
-            <div class="text-right font-mono text-xs text-silver">
-              Elev. 1,950m MSL &middot; {SITE_CONFIG.coordinates.dms}
-            </div>
-          </div>
         </div>
 
-        <!-- Right Side Concentric Telemetry Card -->
-        <div class="lg:col-span-4 flex flex-col justify-between double-bezel-outer">
-          <div class="double-bezel-inner p-8 bg-[#0a0f18]/90 backdrop-blur-xl h-full flex flex-col justify-between">
-            <div>
-              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00f2fe]/10 border border-[#00f2fe]/30 text-[#00f2fe] text-xs font-mono font-bold tracking-widest uppercase mb-6">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#00f2fe] animate-pulse"></span>
-                The Mautar Oath
-              </span>
-              <h3 class="text-2xl font-display font-bold text-white mb-4">
-                The Mountain Is Not Conquered. It Permits Us.
-              </h3>
-              <p class="text-silver text-sm leading-relaxed font-light mb-6">
-                In commercial tourism, summits are marketed as trophies to consume. In Mautar tradition, every ridge is sacred. We step onto high passes with humility, complete physiological preparation, and profound reverence for the high Himalaya.
-              </p>
-            </div>
-
-            <div class="pt-6 border-t border-white/10 space-y-3 font-mono text-xs">
-              <div class="flex items-center justify-between text-silver">
-                <span>Years of Guiding</span>
-                <span class="font-bold text-white">12+ Years</span>
-              </div>
-              <div class="flex items-center justify-between text-silver">
-                <span>Total Safe Ascents</span>
-                <span class="font-bold text-[#00f2fe]">1,400+ Summits</span>
-              </div>
-              <div class="flex items-center justify-between text-silver">
-                <span>Regional Roots</span>
-                <span class="font-bold text-[#34D399]">100% Mautar Native</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- The 4 Pillars: Swiss Minimalist Grid -->
-    <section class="max-w-7xl mx-auto px-6 mb-24">
-      <div class="mb-12">
-        <div class="flex items-center gap-3 mb-3">
-          <span class="h-[2px] w-8 bg-[#00f2fe]"></span>
-          <span class="text-[#00f2fe] font-mono text-xs tracking-widest uppercase font-bold">Standard Operating Rigor</span>
-        </div>
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-white tracking-tight">
-          THE PILLARS OF OUR CRAFT
-        </h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {values.map((v) => (
-          <div class="double-bezel-outer group">
-            <div class="double-bezel-inner p-6 bg-[#0a0f18]/80 hover:bg-[#0f172a]/90 transition-all duration-300 h-full flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-4">
-                  <span class="font-mono text-xs font-bold text-[#00f2fe]">{v.code}</span>
-                  <div class="w-2 h-2 rounded-full bg-[#0a0f18]/20 group-hover:bg-[#00f2fe] transition-colors"></div>
-                </div>
-                <h3 class="text-xl font-display font-bold text-white mb-3">{v.title}</h3>
-                <p class="text-silver text-xs leading-relaxed font-light">{v.desc}</p>
-              </div>
-
-              <div class="mt-8 pt-4 border-t border-white/10 flex items-baseline justify-between font-mono">
-                <span class="text-[10px] uppercase text-silver/60 tracking-wider">{v.metricLabel}</span>
-                <span class="text-lg font-bold text-[#00f2fe]">{v.metric}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Expedition Safety Manifest & Equipment Rigor -->
-    <section class="max-w-7xl mx-auto px-6 mb-24">
-      <div class="rounded-2xl border border-white/10 bg-[#0a0f18]/60 p-8 sm:p-12 relative overflow-hidden shadow-2xl">
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          
-          <div class="lg:col-span-7">
-            <span class="text-xs font-mono text-[#00f2fe] tracking-widest uppercase font-bold block mb-3">
-              High Altitude Medical Protocol
-            </span>
-            <h2 class="text-3xl sm:text-4xl font-display font-bold text-white mb-6 leading-tight">
-              Comprehensive Safety Staging On Every Route
-            </h2>
-            <p class="text-silver text-sm sm:text-base leading-relaxed font-light mb-8">
-              We do not treat emergency protocols as optional insurance. On all high passes exceeding 4,000 meters, our guides carry medical oxygen cylinders, twice-daily digital pulse oximeters, hyperbaric treatment kits, and satellite distress communication transceivers.
+        <div class="flex flex-col justify-between bg-ink-000 p-7 lg:col-span-5">
+          <div>
+            <p class="t-label !text-flame">The Mautar approach</p>
+            <h2 class="t-h3 mt-3">In commercial tourism, summits are trophies. Here they are places people live beneath.</h2>
+            <p class="t-prose mt-4 text-[0.9375rem]">
+              That is a working difference, not a slogan. It means we walk in with people who can
+              name the passes, that we move at the speed the altitude allows, and that we do not
+              put forty strangers on a narrow trail to make a week's numbers.
             </p>
-
-            <!-- Certified Credential Badges -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {credentials.map((c) => (
-                <div class="p-4 rounded-xl border border-white/10 bg-white/5 flex items-start gap-3">
-                  <svg class="w-5 h-5 text-[#00f2fe] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                  <div>
-                    <h4 class="text-white text-xs font-bold font-display">{c.label}</h4>
-                    <p class="text-[11px] text-silver/60 font-mono mt-0.5">{c.sub}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          <!-- Technical Equipment Manifest Box -->
-          <div class="lg:col-span-5 double-bezel-outer">
-            <div class="double-bezel-inner p-6 bg-[#050505]/95">
-              <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
-                <span class="text-xs font-mono uppercase text-[#00f2fe] font-bold tracking-wider">Standard Field Manifest</span>
-                <span class="text-[10px] font-mono text-silver/60">REV 4.2</span>
-              </div>
-              
-              <ul class="space-y-3 font-mono text-xs text-silver">
-                <li class="flex items-center justify-between">
-                  <span class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
-                    Medical O2 Cylinders
-                  </span>
-                  <span class="text-white font-bold">2x per 8 Climbers</span>
-                </li>
-                <li class="flex items-center justify-between">
-                  <span class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
-                    Digital Pulse Oximeters
-                  </span>
-                  <span class="text-white font-bold">Twice Daily Audits</span>
-                </li>
-                <li class="flex items-center justify-between">
-                  <span class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
-                    4-Season Geodesic Tents
-                  </span>
-                  <span class="text-white font-bold">Rated to -25&deg;C</span>
-                </li>
-                <li class="flex items-center justify-between">
-                  <span class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
-                    VHF Radio Network
-                  </span>
-                  <span class="text-white font-bold">Direct Relay to HQ</span>
-                </li>
-                <li class="flex items-center justify-between">
-                  <span class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
-                    Bio-Degradable Camp Ethics
-                  </span>
-                  <span class="text-white font-bold">100% Zero Trace</span>
-                </li>
-              </ul>
-
-              <div class="mt-6 pt-4 border-t border-white/10 text-center">
-                <a 
-                  href="/contact" 
-                  class="btn-tactile inline-block w-full py-3 rounded-lg bg-[#00f2fe] text-[#050505] font-bold font-mono text-xs uppercase tracking-wider hover:bg-[#0a0f18] transition-colors text-center"
-                >
-                  Inquire With Lead Guides
-                </a>
-              </div>
+          <dl class="mt-8 space-y-2.5 border-t border-ink-300 pt-5 text-[0.875rem]">
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-paper-dim">Basecamp</dt>
+              <dd class="text-right text-paper">{SITE_CONFIG.coordinates.elevationM.toLocaleString('en-IN')} m</dd>
             </div>
-          </div>
-
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-paper-dim">Coordinates</dt>
+              <dd class="t-figure text-right text-[0.8125rem] text-paper">{SITE_CONFIG.coordinates.dms}</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-paper-dim">Google rating</dt>
+              <dd class="t-figure text-right text-paper">5.0 · 40 reviews</dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
 
+    <section class="mx-auto max-w-6xl px-5 pb-14 sm:px-8">
+      <p class="t-label">How we work</p>
+      <h2 class="t-h1 mt-2">Four things we hold to</h2>
+
+      <div class="mt-8 grid grid-cols-1 gap-px border border-ink-300 bg-ink-300 md:grid-cols-2 lg:grid-cols-4">
+        {
+          pillars.map((p) => (
+            <article class="flex flex-col justify-between bg-ink-000 p-6">
+              <div>
+                <h3 class="text-[1rem] font-medium text-paper">{p.title}</h3>
+                <p class="mt-2 text-[0.875rem] leading-relaxed text-paper-dim">{p.body}</p>
+              </div>
+              <div class="mt-6 border-t border-ink-300 pt-3">
+                <span class="t-figure block text-[1.375rem] text-paper">{p.figure}</span>
+                <span class="t-label mt-1 block">{p.figureLabel}</span>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-5 pb-14 sm:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="t-label">Medical protocol</p>
+          <h2 class="t-h1 mt-2">What goes up with every group</h2>
+          <p class="t-prose mt-4">
+            Emergency staging is not an optional add-on. On passes above four thousand metres
+            the guides carry oxygen, take twice-daily oximeter readings, and hold a radio relay
+            to the basecamp. The field kit is the same on every route.
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 gap-px border border-ink-300 bg-ink-300 sm:grid-cols-2">
+            {
+              credentials.map((c) => (
+                <div class="bg-ink-000 p-4">
+                  <h3 class="text-[0.875rem] font-medium text-paper">{c.label}</h3>
+                  <p class="mt-0.5 text-[0.75rem] leading-snug text-paper-faint">{c.sub}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="border border-ink-300 bg-ink-100">
+            <div class="border-b border-ink-300 p-5">
+              <p class="t-label">Standard field kit</p>
+            </div>
+            <dl class="divide-y divide-ink-300">
+              {
+                fieldKit.map(([label, value]) => (
+                  <div class="flex items-baseline justify-between gap-4 p-4">
+                    <dt class="text-[0.8125rem] text-paper-dim">{label}</dt>
+                    <dd class="text-right text-[0.8125rem] text-paper">{value}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <div class="p-5">
+              <a href="/contact" class="btn btn-ghost w-full justify-center">Talk to the lead guides</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <WhatsAppFab />

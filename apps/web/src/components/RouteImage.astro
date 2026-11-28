@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+
+import ridge from '../assets/photos/ridge.jpg';
+import valley from '../assets/photos/valley.jpg';
+import snowline from '../assets/photos/snowline.jpg';
+
+interface Props {
+  /** Which stand-in photograph to draw. */
+  variant: 'ridge' | 'valley' | 'snowline';
+  alt: string;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'auto';
+  transitionName?: string;
+  /** Stable per-route number. Picks a distinct crop so a grid of ten cards
+   *  does not show the same frame three times; irrelevant once each route has
+   *  its own photograph. */
+  seed?: number;
+}
+
+const {
+  variant,
+  alt,
+  class: className = '',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  transitionName,
+  seed = 0,
+} = Astro.props;
+
+const source = { ridge, valley, snowline }[variant];
+
+/* Nine framing positions, assigned deterministically. Each is a different part
+   of the frame, so adjacent cards never repeat. */
+const crops = [
+  { position: '50% 50%', scale: 1 },
+  { position: '18% 42%', scale: 1.15 },
+  { position: '82% 38%', scale: 1.1 },
+  { position: '42% 72%', scale: 1.25 },
+  { position: '68% 64%', scale: 1.08 },
+  { position: '28% 28%', scale: 1.32 },
+  { position: '62% 22%', scale: 1.18 },
+  { position: '12% 66%', scale: 1.2 },
+  { position: '88% 74%', scale: 1.12 },
+];
+
+const crop = crops[seed % crops.length];
+---
+
+<Image
+  src={source}
+  alt={alt}
+  widths={[480, 800, 1200, 1600]}
+  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 640px"
+  loading={loading}
+  fetchpriority={fetchpriority}
+  format="avif"
+  class={className}
+  style={`object-position: ${crop.position}; transform: scale(${crop.scale});`}
+  transition:name={transitionName}
+/>
