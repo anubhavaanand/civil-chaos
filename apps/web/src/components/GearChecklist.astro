@@ -96,7 +96,7 @@ const groups = [
 
     if (valueEl) {
       valueEl.textContent = total.toFixed(1);
-      valueEl.className = `t-figure text-[1.75rem] leading-none ${total > MAX_KG ? 'text-rust' : 'text-paper'}`;
+         valueEl.className = `t-figure text-[1.75rem] leading-none ${total > MAX_KG ? 'text-rust' : 'text-paper'}`;
     }
     if (barEl) {
       barEl.style.width = `${Math.min(100, (total / MAX_KG) * 100)}%`;
