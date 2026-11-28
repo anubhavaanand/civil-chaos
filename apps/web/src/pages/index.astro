@@ -495,6 +495,8 @@ const heroTrek = treks.find((t) => t.altitudeProfile.length >= 2) ?? treks[0];
             </button>
           </form>
 
+          <div id="waFormStatus" class="mt-5 hidden border border-rust bg-rust-wash p-2.5 text-[0.8125rem] text-rust" role="status" aria-live="polite"></div>
+
           <div id="waPreviewBox" class="mt-5 hidden border border-moss bg-moss-wash p-4">
             <p class="text-[0.8125rem] text-paper">
               If WhatsApp did not open, use this link:
@@ -584,25 +586,28 @@ const heroTrek = treks.find((t) => t.altitudeProfile.length >= 2) ?? treks[0];
       if (formTrekSlug) formTrekSlug.value = selectedOption?.getAttribute('data-slug') || 'kuari-pass';
     });
 
+    const status = document.getElementById('waFormStatus') as HTMLElement | null;
+
     waForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(waForm);
-      const name = (fd.get('customerName') as string) || '';
-      const phone = (fd.get('phone') as string) || '';
-      const group = parseInt((fd.get('groupSize') as string) || '1', 10);
+      const name = String(fd.get('customerName') || '');
+      const phone = String(fd.get('phone') || '');
+      const group = parseInt(String(fd.get('groupSize') || '1'), 10);
 
-      if (!name || name.trim().length < 2) {
-        alert('Please enter your full name.');
-        return;
-      }
-      if (!/^[6-9]\d{9}$/.test(phone)) {
-        alert('Please enter a valid 10-digit Indian mobile number starting with 6-9.');
-        return;
-      }
+      /* `required` and `pattern` on the name and phone inputs block those
+         before this handler runs, so only the group bound is checked here —
+         `min`/`max` on a number input is advisory. The message goes to the
+         existing inline status area, not a blocking alert(). */
       if (isNaN(group) || group < 1 || group > 15) {
-        alert('Group size must be between 1 and 15.');
+        if (status) {
+          status.className = 'mt-5 border border-rust bg-rust-wash p-2.5 text-[0.8125rem] text-rust';
+          status.textContent = 'Enter a group of 1 to 15 trekkers.';
+          status.classList.remove('hidden');
+        }
         return;
       }
+      status?.classList.add('hidden');
 
       const trek = (fd.get('trekName') as string) || 'Kuari Pass Trek';
       const pkg = (fd.get('packageName') as string) || 'Basecamp to basecamp';

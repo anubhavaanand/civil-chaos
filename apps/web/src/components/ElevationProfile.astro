@@ -210,8 +210,11 @@ const gridLevels = hasRoute
   }
 </div>
 
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
+<script>
+  /* Bundled + astro:page-load: this component appears on the trek detail page,
+     which is reachable by a client-side ViewTransition from the catalog, where
+     DOMContentLoaded has already fired. */
+  function initElevationHud() {
     const hudLabel = document.getElementById('hud-point-label');
     const hudAlt = document.getElementById('hud-point-alt');
     const hudPressure = document.getElementById('hud-point-pressure');
@@ -229,5 +232,7 @@ const gridLevels = hasRoute
       wp.addEventListener('click', update);
       wp.addEventListener('touchstart', update, { passive: true });
     });
-  });
+  }
+
+  document.addEventListener('astro:page-load', initElevationHud);
 </script>

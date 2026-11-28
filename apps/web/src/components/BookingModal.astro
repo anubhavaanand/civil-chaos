@@ -171,23 +171,26 @@ const packages =
   </div>
 </dialog>
 
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
-    const dialog = document.getElementById('booking-dialog');
+<script>
+  /* Bundled, not is:inline: under ViewTransitions a client-side nav does not
+     re-run an inline DOMContentLoaded handler, which left the dialog inert
+     after the first navigation. astro:page-load fires on every page swap. */
+  function initBookingDialog() {
+    const dialog = document.getElementById('booking-dialog') as HTMLDialogElement | null;
     const closeBtn = document.getElementById('close-dialog-btn');
-    const triggers = document.querySelectorAll('.open-booking-trigger');
-    let lastFocusedElement = null;
-    const batchIdInput = document.getElementById('modal-batch-id');
-    const batchInput = document.getElementById('modal-batch-dates');
+    const triggers = document.querySelectorAll<HTMLElement>('.open-booking-trigger');
+    let lastFocusedElement: HTMLElement | null = null;
+    const batchIdInput = document.getElementById('modal-batch-id') as HTMLInputElement | null;
+    const batchInput = document.getElementById('modal-batch-dates') as HTMLInputElement | null;
     const batchBanner = document.getElementById('selected-batch-banner');
     const batchText = document.getElementById('selected-dates-text');
     const clearBatchBtn = document.getElementById('clear-batch-btn');
-    const form = document.getElementById('booking-form');
+    const form = document.getElementById('booking-form') as HTMLFormElement | null;
     const feedback = document.getElementById('booking-feedback');
 
     triggers.forEach((trigger) => {
       trigger.addEventListener('click', () => {
-        lastFocusedElement = document.activeElement;
+        lastFocusedElement = document.activeElement as HTMLElement | null;
         const dates = trigger.getAttribute('data-dates');
         const batchId = trigger.getAttribute('data-batch-id') || '';
         const pkgName = trigger.getAttribute('data-package-name');
@@ -202,7 +205,7 @@ const packages =
         }
 
         if (pkgName && form) {
-          form.querySelectorAll('input[name="packageName"]').forEach((radio) => {
+          form.querySelectorAll<HTMLInputElement>('input[name="packageName"]').forEach((radio) => {
             if (radio.value.startsWith(pkgName)) radio.checked = true;
           });
         }
@@ -231,21 +234,13 @@ const packages =
       e.preventDefault();
       if (!feedback) return;
 
+      /* The inputs carry `required` and `pattern="^[6-9]\d{9}$"`, so the browser
+         blocks an invalid submit before this runs. The manual checks that used
+         to sit here were unreachable and have been dropped. */
       const submitBtn = document.getElementById('submit-booking-btn');
       const fd = new FormData(form);
       const name = String(fd.get('customerName') || '');
       const phone = String(fd.get('phone') || '');
-
-      feedback.className = 'border border-rust bg-rust-wash p-2.5 text-[0.8125rem] text-rust';
-
-      if (name.trim().length < 2) {
-        feedback.textContent = 'Please enter your full name.';
-        return;
-      }
-      if (!/^[6-9]\d{9}$/.test(phone)) {
-        feedback.textContent = 'Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.';
-        return;
-      }
 
       if (submitBtn) submitBtn.textContent = 'Sending…';
       feedback.className = 'hidden';
@@ -276,5 +271,7 @@ const packages =
         if (submitBtn) submitBtn.textContent = 'Send request on WhatsApp';
       }
     });
-  });
+  }
+
+  document.addEventListener('astro:page-load', initBookingDialog);
 </script>
