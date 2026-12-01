@@ -1,181 +1,209 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* Space Grotesk for display headings; weights used by font-display/black/extrabold. */
-@import "@fontsource/space-grotesk/400.css";
-@import "@fontsource/space-grotesk/600.css";
-@import "@fontsource/space-grotesk/700.css";
-/* Geist for body copy. DESIGN.md allows Satoshi or Geist for --font-body;
-   Satoshi is a Fontshare font with no fontsource package, so Geist is used. */
+/* Spectral: headlines and long-form narrative. */
+@import "@fontsource/spectral/400.css";
+@import "@fontsource/spectral/500.css";
+@import "@fontsource/spectral/600.css";
+@import "@fontsource/spectral/700.css";
+/* Geist Sans: interface chrome — nav, buttons, labels, form text. */
 @import "@fontsource/geist-sans/400.css";
 @import "@fontsource/geist-sans/500.css";
-/* Telemetry mono for elevations, coordinates and figures (DESIGN.md 3). */
+@import "@fontsource/geist-sans/600.css";
+/* Geist Mono: figures only — altitudes, distances, prices, dates. */
 @import "@fontsource/geist-mono/400.css";
-/* Inter font removed per Dark Alpine Glass theme */
+@import "@fontsource/geist-mono/500.css";
 
-/* @theme consolidated into tokens.css — do not duplicate */
+@layer base {
+  html {
+    background-color: var(--ink-000);
+    color: var(--paper);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-head);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--flame);
+    color: var(--flame-ink);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--flame);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ---- Type roles ---- */
+  .t-hero {
+    font-family: var(--font-head);
+    font-size: var(--text-hero);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+
+  .t-h1 { font-size: var(--text-h1); }
+  .t-h2 { font-size: var(--text-h2); }
+  .t-h3 { font-size: var(--text-h3); }
+
+  .t-lead {
+    font-family: var(--font-head);
+    font-size: var(--text-lead);
+    line-height: 1.55;
+    font-weight: 400;
+    color: var(--paper-dim);
+    max-width: var(--measure);
+  }
+
+  .t-prose {
+    font-family: var(--font-head);
+    font-size: var(--text-body);
+    line-height: 1.65;
+    color: var(--paper-dim);
+    max-width: var(--measure);
+  }
+
+  /* Labels: small caps-ish, sans, tracked. Never monospace. */
+  .t-label {
+    font-family: var(--font-ui);
+    font-size: var(--text-micro);
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--paper-faint);
+  }
+
+  /* Figures: monospace, tabular, so columns of numbers line up. */
+  .t-figure {
+    font-family: var(--font-figure);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* ---- Surfaces ---- */
+  .panel {
+    background-color: var(--ink-100);
+    border: var(--rule);
+    border-radius: var(--r-md);
+  }
+
+  .hairline {
+    border: 0;
+    border-top: var(--rule);
+  }
+
+  /* ---- Buttons ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    padding: 0.6875rem 1.125rem;
+    border-radius: var(--r-sm);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-snappy),
+      border-color var(--duration-fast) var(--ease-snappy),
+      color var(--duration-fast) var(--ease-snappy),
+      transform var(--duration-fast) var(--ease-snappy);
+  }
+
+  .btn:active {
+    transform: scale(0.985);
+  }
+
+  .btn-primary {
+    background-color: var(--flame);
+    color: var(--flame-ink);
+    border: 1px solid var(--flame);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--flame-deep);
+    border-color: var(--flame-deep);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--paper);
+    border: 1px solid var(--ink-300);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--ink-400);
+    background-color: var(--ink-100);
+  }
+
+  /* ---- Links in prose ---- */
+  .link {
+    color: var(--flame);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .link:hover {
+    color: var(--flame-deep);
+  }
+}
 
 @layer utilities {
-  .btn-tactile {
-    transition: transform 120ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
-    will-change: transform;
-  }
-  .btn-tactile:active {
-    transform: scale(0.975) translateY(1px);
-  }
-
-  .alpine-glass {
-    @apply backdrop-blur-md backdrop-saturate-150 bg-white/5 border border-white/10 rounded-2xl shadow-2xl;
-  }
-
-  .glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  
-  @supports not (backdrop-filter: blur(1px)) {
-    .alpine-glass, .glass {
-      @apply bg-[#0b111a]/95;
-    }
-  }
-
-  .dark-scrim {
-    @apply bg-black/50;
-  }
-
-  .bg-grid {
-    background-size: 40px 40px;
-    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  }
-
-  .map-bg {
-    background-image: url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2674&auto=format&fit=crop');
-    background-size: cover;
-    background-position: center;
-  }
-
-  /* Double-Bezel Concentric Curve Tokens (R_in = R_out - Padding) */
-  .double-bezel-outer {
-    @apply p-1.5 rounded-[24px] bg-white/5 border border-white/10 shadow-2xl;
-  }
-  .double-bezel-inner {
-    @apply rounded-[18px] bg-[#0f172a]/80 backdrop-blur-xl border border-white/5;
-  }
-
-  /* Aave-style refraction glass: bends a decorative photo layer at panel edges.
-     Applied ONLY to image layers - never text. Requires #alpine-refraction
-     filter defs in Layout.astro; fail-soft if unsupported (unfiltered render). */
-  .glass-refract {
-    filter: url(#alpine-refraction);
-  }
-
-  /* Specular lens bevel: 1px inner highlight */
-  .lens-edge {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-  }
-
-  /* Perpetual basecamp telemetry ping (DESIGN.md 2.4s pulse) */
-  .ping-ring {
-    position: relative;
-  }
-  .ping-ring::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    background: rgba(0, 242, 254, 0.5);
-    animation: ping-ring 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-    pointer-events: none;
-  }
-  @keyframes ping-ring {
-    0% { opacity: 0.8; transform: scale(1); }
-    100% { opacity: 0; transform: scale(2.4); }
+  .measure {
+    max-width: var(--measure);
   }
 }
 
-:focus-visible {
-  outline: 2px solid #00f2fe;
-  outline-offset: 3px;
-  border-radius: 4px;
+/* View transitions: the hero image and title morph between catalog and
+   detail. This continuity is worth keeping; everything else fades fast. */
+::view-transition-old(root) {
+  animation: 160ms var(--ease-snappy) both vt-fade-out;
 }
 
-/* Modern Top-Layer Dialog Animations with @starting-style */
-dialog[open] {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-
-  @starting-style {
-    opacity: 0;
-    transform: scale(0.96) translateY(8px);
-  }
+::view-transition-new(root) {
+  animation: 220ms var(--ease-smooth) both vt-fade-in;
 }
 
-dialog {
-  opacity: 0;
-  transform: scale(0.96) translateY(8px);
-  transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.25s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  transition-behavior: allow-discrete;
+@keyframes vt-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
-dialog::backdrop {
-  background-color: rgba(5, 5, 5, 0);
-  backdrop-filter: blur(0px);
-  -webkit-backdrop-filter: blur(0px);
-  transition: display 0.25s allow-discrete, overlay 0.25s allow-discrete, background-color 0.25s ease-out, backdrop-filter 0.25s ease-out;
-}
-
-dialog[open]::backdrop {
-  background-color: rgba(5, 5, 5, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-
-  @starting-style {
-    background-color: rgba(5, 5, 5, 0);
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
-  }
+@keyframes vt-fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-
-  dialog, dialog[open] {
-    transform: none;
-    transition-duration: 0.01ms;
-  }
-}
-
-/* View Transitions Choreography */
-::view-transition-old(root) {
-  animation: 220ms cubic-bezier(0.2, 0, 0, 1) both vt-fade-out;
-}
-::view-transition-new(root) {
-  animation: 320ms cubic-bezier(0.16, 1, 0.3, 1) both vt-fade-in;
-}
-
-@keyframes vt-fade-out {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.995); }
-}
-@keyframes vt-fade-in {
-  from { opacity: 0; transform: scale(1.005) translateY(4px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* Accessibility: Global focus indicators */
-*:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
 }

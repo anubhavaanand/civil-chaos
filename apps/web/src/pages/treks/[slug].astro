@@ -1,15 +1,15 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import GlassNav from '../../components/GlassNav.astro';
+import SiteNav from '../../components/SiteNav.astro';
 import WhatsAppFab from '../../components/WhatsAppFab.astro';
 import Footer from '../../components/Footer.astro';
 import FAQAccordion from '../../components/FAQAccordion.astro';
 import ElevationProfile from '../../components/ElevationProfile.astro';
+import ElevationGlyph from '../../components/ElevationGlyph.astro';
+import RouteImage from '../../components/RouteImage.astro';
 import ItineraryTimeline from '../../components/ItineraryTimeline.astro';
 import UpcomingBatchesTable from '../../components/UpcomingBatchesTable.astro';
-import WeatherWidget from '../../components/WeatherWidget.astro';
 import GearChecklist from '../../components/GearChecklist.astro';
-import AltitudeAcclimatizationLab from '../../components/AltitudeAcclimatizationLab.astro';
 import BookingModal from '../../components/BookingModal.astro';
 import { getTreks } from '../../lib/strapi';
 import type { Trek } from '../../lib/strapi';
@@ -26,17 +26,14 @@ export async function getStaticPaths() {
 const { trek } = Astro.props as { trek: Trek };
 const maxAltFt = Math.round(trek.maxAltitudeM * 3.28084).toLocaleString('en-IN');
 
-const difficultyColor =
-  trek.difficulty === 'easy'
-    ? 'text-[#34D399] border-[#34D399]/30 bg-[#34D399]/10'
-    : trek.difficulty === 'moderate'
-    ? 'text-[#FBBF24] border-[#FBBF24]/30 bg-[#FBBF24]/10'
-    : 'text-[#FB7185] border-[#FB7185]/30 bg-[#FB7185]/10';
+const hash = (slug: string) => slug.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+const variantFor = (slug: string) => (['ridge', 'valley', 'snowline'] as const)[hash(slug) % 3];
+const variantSeed = hash(trek.slug) % 9;
 
 const touristTripSchema = {
   '@context': 'https://schema.org',
   '@type': 'TouristTrip',
-  name: `${trek.name} 2027`,
+  name: trek.name,
   description: trek.description,
   touristType: ['Trekkers', 'Adventurers', 'Hikers'],
   provider: {
@@ -61,286 +58,277 @@ const touristTripSchema = {
     priceCurrency: 'INR',
     price: trek.fromPrice ?? 0,
     availability: 'https://schema.org/InStock',
-    validFrom: '2026-01-01',
-  },
-};
-
-const productSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: trek.name,
-  description: trek.description,
-  image: trek.heroImage || '/images/hero-himalayas.jpg',
-  offers: {
-    '@type': 'Offer',
-    priceCurrency: 'INR',
-    price: trek.fromPrice ?? 0,
-    availability: 'https://schema.org/InStock',
   },
 };
 ---
-
 <Layout
-  title={`${trek.name} 2027 — Itinerary, Packages & Batches | ${SITE_CONFIG.name}`}
+  title={`${trek.name} — Itinerary, Packages & Departures | ${SITE_CONFIG.name}`}
   description={trek.summary || `${trek.durationDays}-day ${trek.difficulty} Himalayan trek from ${trek.startPoint}, reaching ${trek.maxAltitudeM.toLocaleString()} m.`}
+  ogImage={trek.heroImage}
 >
-  <script type="application/ld+json" slot="head" set:html={JSON.stringify([touristTripSchema, productSchema])} is:inline />
-  <GlassNav />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(touristTripSchema)} is:inline />
+  <SiteNav />
 
-  <!-- 1. Expedition Summit Hero -->
-  <header class="relative min-h-[75vh] w-full overflow-hidden flex items-end bg-[#050505] pt-28 pb-16">
-    <img src={trek.heroImage} alt={trek.name} class="absolute inset-0 w-full h-full object-cover opacity-80" />
-    <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/75 to-[#050505]/50"></div>
-
-    <div class="container mx-auto px-6 max-w-7xl relative z-20">
-      <div class="flex flex-wrap items-center gap-2 text-xs font-mono mb-4">
-        <a href="/treks" class="text-[#94A3B8] hover:text-[#00F2FE]">Expeditions</a>
-        <span class="text-white/30">/</span>
-        <span class="text-[#00F2FE] font-bold uppercase">{trek.region} Himalayas</span>
-        <span class="text-white/30">/</span>
-        <span class={`px-2.5 py-0.5 rounded-full font-bold uppercase border ${difficultyColor}`}>
-          {trek.difficulty}
-        </span>
+  <main id="main" class="pb-40 pt-14">
+    <!-- Hero -->
+    <header class="relative overflow-hidden border-b border-ink-300">
+      <div class="absolute inset-0">
+        <RouteImage
+          variant={variantFor(trek.slug)}
+          seed={variantSeed}
+          alt=""
+          class="h-full w-full object-cover opacity-25"
+          fetchpriority="high"
+          loading="eager"
+          transitionName={`hero-image-${trek.slug}`}
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-ink-000/60 via-ink-000/85 to-ink-000"></div>
       </div>
 
-      <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold text-white tracking-tight leading-none mb-4">
-        {trek.name}
-      </h1>
-      <p class="text-base sm:text-lg text-[#e2e8f0] max-w-3xl leading-relaxed mb-8">
-        {trek.summary}
-      </p>
+      <div class="relative mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[0.75rem] text-paper-faint">
+          <a href="/treks" class="transition-colors hover:text-paper">Expeditions</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-paper-dim">{trek.region}</span>
+        </nav>
 
-      <!-- Key Telemetry Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
-        <div class="p-3.5 rounded-xl bg-[#0B111E]/90 border border-white/15 backdrop-blur-md">
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Max Altitude</span>
-          <strong class="text-sm sm:text-base text-[#00F2FE]">{trek.maxAltitudeM.toLocaleString('en-IN')}m ({maxAltFt} ft)</strong>
-        </div>
-        <div class="p-3.5 rounded-xl bg-[#0B111E]/90 border border-white/15 backdrop-blur-md">
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Duration</span>
-          <strong class="text-sm sm:text-base text-white">{trek.durationDays}D / {trek.durationDays - 1}N</strong>
-        </div>
-        <div class="p-3.5 rounded-xl bg-[#0B111E]/90 border border-white/15 backdrop-blur-md">
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Total Trail</span>
-          <strong class="text-sm sm:text-base text-white">{trek.trekDistanceKm} km</strong>
-        </div>
-        <div class="p-3.5 rounded-xl bg-[#0B111E]/90 border border-white/15 backdrop-blur-md">
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Basecamp</span>
-          <strong class="text-sm sm:text-base text-white truncate block">{trek.startPoint.split(',')[0]}</strong>
-        </div>
-        <div class="p-3.5 rounded-xl bg-[#0B111E]/90 border border-white/15 backdrop-blur-md">
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Batch Ceiling</span>
-          <strong class="text-sm sm:text-base text-[#34D399]">Max 12&ndash;15</strong>
-        </div>
-        <div class="p-3.5 rounded-xl bg-[#0B111E]/90 border border-white/15 backdrop-blur-md">
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Package From</span>
-          <strong class="text-sm sm:text-base text-[#00F2FE]">₹{trek.fromPrice.toLocaleString('en-IN')}</strong>
-        </div>
+        <h1 class="t-hero mt-5 max-w-3xl" transition:name={`hero-title-${trek.slug}`}>{trek.name}</h1>
+        <p class="t-lead mt-4">{trek.summary}</p>
       </div>
-    </div>
-  </header>
 
-  <!-- Sticky Quick-Jump Section Sub-Nav -->
-  <nav aria-label="Trek sections" class="sticky top-20 z-30 border-y border-white/15 bg-[#070B12]/95 backdrop-blur-xl">
-    <div class="container mx-auto px-6 max-w-7xl flex items-center gap-6 overflow-x-auto py-3 text-xs font-mono uppercase tracking-wider text-[#cbd5e1]">
-      <a href="#packages" class="hover:text-[#00F2FE] shrink-0 font-bold text-[#00F2FE]">1. Packages</a>
-      <a href="#batches" class="hover:text-[#00F2FE] shrink-0">2. Fixed Departures</a>
-      <a href="#itinerary" class="hover:text-[#00F2FE] shrink-0">3. Day-by-Day Itinerary</a>
-      <a href="#elevation" class="hover:text-[#00F2FE] shrink-0">4. Elevation Chart</a>
-      <a href="#inclusions" class="hover:text-[#00F2FE] shrink-0">5. Inclusions</a>
-      <a href="#logistics" class="hover:text-[#00F2FE] shrink-0">6. How to Reach</a>
-      <a href="#gear" class="hover:text-[#00F2FE] shrink-0">7. Gear List</a>
-    </div>
-  </nav>
+      {
+        trek.altitudeProfile.length >= 2 && (
+          <div class="relative mx-auto max-w-6xl px-5 pb-8 sm:px-8">
+            <ElevationGlyph
+              points={trek.altitudeProfile}
+              height={80}
+              class="text-flame/50"
+              label={`Elevation profile of ${trek.name}`}
+            />
+          </div>
+        )
+      }
+    </header>
 
-  <main class="bg-[#050505] pb-36 pt-12 w-full">
-    <div class="container mx-auto px-6 max-w-7xl space-y-20">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        <!-- Main Left 2/3 Column -->
-        <div class="lg:col-span-2 space-y-16">
-          <!-- Overview -->
-          <section id="overview" class="space-y-4">
-            <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Expedition Overview</h2>
-            <p class="text-base text-[#cbd5e1] leading-relaxed">{trek.description}</p>
-            <div class="flex flex-wrap items-center gap-2 pt-2">
-              <span class="text-xs font-mono uppercase text-[#94A3B8] mr-1">Best Seasons:</span>
-              {trek.bestSeasons.map((season) => (
-                <span class="rounded-lg bg-[#0B111E] px-3 py-1 text-xs font-mono text-[#00F2FE] border border-white/15">
-                  {season}
-                </span>
-              ))}
+    <!-- Figures strip -->
+    <section aria-label="Route at a glance" class="border-b border-ink-300">
+      <dl class="mx-auto grid max-w-6xl grid-cols-2 divide-ink-300 sm:grid-cols-3 md:grid-cols-6 md:divide-x">
+        {
+          [
+            ['Max altitude', `${trek.maxAltitudeM.toLocaleString('en-IN')} m`],
+            ['In feet', `${maxAltFt} ft`],
+            ['Duration', `${trek.durationDays} days`],
+            ['Trail', `${trek.trekDistanceKm} km`],
+            ['Starts at', trek.startPoint.split(',')[0]],
+            ['From', `₹${trek.fromPrice.toLocaleString('en-IN')}`],
+          ].map(([label, value]) => (
+            <div class="border-b border-ink-300 px-4 py-4 md:border-b-0">
+              <dt class="t-label">{label}</dt>
+              <dd class="t-figure mt-1 truncate text-[0.9375rem] text-paper" title={value}>{value}</dd>
             </div>
-          </section>
+          ))
+        }
+      </dl>
+    </section>
 
-          <!-- Strapi-Seeded Package Tiers -->
-          {trek.packages && trek.packages.length > 0 && (
-            <section id="packages" class="space-y-5">
+    <!-- Section jump -->
+    <nav aria-label="Sections" class="sticky top-14 z-30 border-b border-ink-300 bg-ink-000">
+      <div class="mx-auto flex max-w-6xl items-center gap-5 overflow-x-auto px-5 py-3 text-[0.75rem] sm:px-8">
+        {
+          [
+            ['#packages', 'Packages'],
+            ['#batches', 'Departures'],
+            ['#itinerary', 'Itinerary'],
+            ['#elevation', 'Elevation'],
+            ['#inclusions', 'Included'],
+            ['#logistics', 'How to reach'],
+            ['#gear', 'Gear'],
+          ].map(([href, label]) => (
+            <a href={href} class="shrink-0 whitespace-nowrap text-paper-dim transition-colors hover:text-flame">
+              {label}
+            </a>
+          ))
+        }
+      </div>
+    </nav>
+
+    <div class="mx-auto grid max-w-6xl gap-12 px-5 py-12 sm:px-8 lg:grid-cols-3">
+      <div class="space-y-14 lg:col-span-2">
+        <!-- Overview -->
+        <section class="space-y-4">
+          <h2 class="t-h2">Overview</h2>
+          <p class="t-prose">{trek.description}</p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="t-label">Best seasons</span>
+            {
+              trek.bestSeasons.map((season) => (
+                <span class="t-figure border border-ink-300 px-2 py-0.5 text-[0.75rem] text-paper-dim">{season}</span>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- Packages -->
+        {
+          trek.packages.length > 0 && (
+            <section id="packages" class="scroll-mt-28 space-y-5">
               <div>
-                <span class="text-xs font-mono uppercase tracking-widest text-[#00F2FE] font-bold">Strapi-Seeded Pricing Tiers</span>
-                <h2 class="text-2xl sm:text-3xl font-display font-bold text-white mt-1">Choose Your Package Tier</h2>
+                <p class="t-label">Pricing</p>
+                <h2 class="t-h2 mt-2">Choose your package</h2>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {trek.packages.map((pkg) => (
-                  <div class={`rounded-2xl border p-6 flex flex-col justify-between gap-5 ${
-                    pkg.isPopular
-                      ? 'border-[#00F2FE] bg-[#0B111E]'
-                      : 'border-white/15 bg-[#0B111E]/80'
-                  }`}>
+                  <div
+                    class={`flex flex-col justify-between gap-4 border p-5 ${
+                      pkg.isPopular ? 'border-flame bg-ink-100' : 'border-ink-300 bg-ink-100'
+                    }`}
+                  >
                     <div class="space-y-3">
-                      <div class="flex items-center justify-between gap-2">
-                        <h3 class="font-display text-lg font-bold text-white">{pkg.name}</h3>
-                        {pkg.isPopular && (
-                          <span class="px-2.5 py-0.5 rounded-full bg-[#00F2FE] text-[#050505] font-mono text-[10px] font-bold uppercase">
-                            Most Popular
-                          </span>
-                        )}
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="text-[1rem] font-medium text-paper">{pkg.name}</h3>
+                        {pkg.isPopular && <span class="t-label !text-flame">Popular</span>}
                       </div>
-                      <div class="font-display text-3xl font-extrabold text-[#00F2FE]">
+                      <div class="t-figure text-[1.5625rem] text-paper">
                         ₹{pkg.priceINR.toLocaleString('en-IN')}
-                        <span class="text-xs font-mono font-normal text-[#94A3B8]"> / climber</span>
+                        <span class="text-[0.75rem] text-paper-faint"> / person</span>
                       </div>
-                      <p class="text-xs text-[#cbd5e1] leading-relaxed">{pkg.description}</p>
-                      {pkg.features && pkg.features.length > 0 && (
-                        <ul class="space-y-1.5 pt-2 border-t border-white/10 text-xs text-[#e2e8f0]">
-                          {pkg.features.map((f) => (
-                            <li class="flex items-center gap-2">
-                              <span class="text-[#34D399] font-bold">&check;</span>
-                              <span>{f}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      <p class="text-[0.8125rem] leading-relaxed text-paper-dim">{pkg.description}</p>
+                      {
+                        pkg.features && pkg.features.length > 0 && (
+                          <ul class="space-y-1.5 border-t border-ink-300 pt-3 text-[0.8125rem] text-paper-dim">
+                            {pkg.features.map((f) => (
+                              <li class="flex items-start gap-2">
+                                <span class="mt-0.5 text-moss" aria-hidden="true">&check;</span>
+                                <span>{f}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )
+                      }
                     </div>
                     <button
                       type="button"
                       data-open-modal="booking-modal"
                       data-package-name={pkg.name}
-                      class="open-booking-trigger btn-tactile w-full py-3 rounded-xl bg-[#00F2FE] hover:bg-[#00b4d8] text-[#050505] font-mono text-xs font-bold uppercase tracking-wider cursor-pointer"
+                      class="open-booking-trigger btn btn-primary w-full justify-center"
                     >
-                      Select {pkg.name} &rarr;
+                      Choose {pkg.name}
                     </button>
                   </div>
                 ))}
               </div>
             </section>
-          )}
+          )
+        }
 
-          <!-- Fixed Departures -->
-          <section id="batches" class="space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Upcoming Fixed Departures</h2>
-              <span class="text-xs font-mono text-[#34D399] uppercase">Live Strapi Inventory</span>
-            </div>
-            <UpcomingBatchesTable batches={trek.batches} trekName={trek.name} trekSlug={trek.slug} />
-          </section>
+        <!-- Departures -->
+        <section id="batches" class="scroll-mt-28 space-y-4">
+          <h2 class="t-h2">Upcoming departures</h2>
+          <UpcomingBatchesTable batches={trek.batches} trekName={trek.name} trekSlug={trek.slug} />
+        </section>
 
-          <!-- Day-by-Day Itinerary -->
-          <section id="itinerary" class="space-y-6">
-            <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Day-by-Day Trail Itinerary</h2>
-            <ItineraryTimeline days={trek.itinerary} />
-          </section>
+        <!-- Itinerary -->
+        <section id="itinerary" class="scroll-mt-28 space-y-4">
+          <h2 class="t-h2">Day by day</h2>
+          <ItineraryTimeline days={trek.itinerary} />
+        </section>
 
-          <!-- SVG Elevation Profile & Weather -->
-          <section id="elevation" class="space-y-6">
-            <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Camp-to-Camp Elevation Profile</h2>
-            <ElevationProfile points={trek.altitudeProfile} maxAltitudeM={trek.maxAltitudeM} />
-            <WeatherWidget />
-          </section>
+        <!-- Elevation -->
+        <section id="elevation" class="scroll-mt-28 space-y-4">
+          <h2 class="t-h2">Camp to camp</h2>
+          <p class="t-prose text-[0.9375rem]">
+            Distances and altitudes as walked, camp to camp. Vertical gain is shown for each day above the
+            profile.
+          </p>
+          <ElevationProfile points={trek.altitudeProfile} maxAltitudeM={trek.maxAltitudeM} />
+        </section>
 
-          <!-- Acclimatization Lab -->
-          <section class="space-y-4">
-            <AltitudeAcclimatizationLab initialAltitudeM={trek.maxAltitudeM} trekName={`${trek.name} Summit`} />
-          </section>
-
-          <!-- Inclusions & Exclusions -->
-          <section id="inclusions" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="rounded-2xl border border-[#34D399]/30 bg-[#0B111E] p-6 space-y-4">
-              <h3 class="font-display text-lg font-bold text-[#34D399] uppercase tracking-wide">Included in Package</h3>
-              <ul class="space-y-2.5 text-sm text-[#e2e8f0]">
-                {trek.inclusions.map((inc) => (
+        <!-- Included / excluded -->
+        <section id="inclusions" class="scroll-mt-28 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="border border-ink-300 p-5">
+            <h3 class="t-label !text-moss">Included</h3>
+            <ul class="mt-3 space-y-2 text-[0.875rem] text-paper-dim">
+              {
+                trek.inclusions.map((inc) => (
                   <li class="flex items-start gap-2.5">
-                    <span class="text-[#34D399] font-bold">&check;</span>
+                    <span class="mt-0.5 text-moss" aria-hidden="true">&check;</span>
                     <span>{inc}</span>
                   </li>
-                ))}
-              </ul>
-            </div>
-            <div class="rounded-2xl border border-[#FB7185]/30 bg-[#0B111E] p-6 space-y-4">
-              <h3 class="font-display text-lg font-bold text-[#FB7185] uppercase tracking-wide">Exclusions</h3>
-              <ul class="space-y-2.5 text-sm text-[#e2e8f0]">
-                {trek.exclusions.map((exc) => (
+                ))
+              }
+            </ul>
+          </div>
+          <div class="border border-ink-300 p-5">
+            <h3 class="t-label !text-rust">Not included</h3>
+            <ul class="mt-3 space-y-2 text-[0.875rem] text-paper-dim">
+              {
+                trek.exclusions.map((exc) => (
                   <li class="flex items-start gap-2.5">
-                    <span class="text-[#FB7185] font-bold">&times;</span>
+                    <span class="mt-0.5 text-rust" aria-hidden="true">&times;</span>
                     <span>{exc}</span>
                   </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          <!-- How to Reach & FAQs -->
-          <section id="logistics" class="space-y-6">
-            <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">How to Reach Basecamp &amp; FAQs</h2>
-            <div class="rounded-2xl border border-white/15 bg-[#0B111E] p-6 space-y-4">
-              <h3 class="font-display font-bold text-lg text-white">Basecamp Reporting: {trek.startPoint}</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                <div class="p-4 rounded-xl bg-[#05080F] border border-white/10">
-                  <div class="font-mono text-xs text-[#00F2FE] uppercase font-bold mb-1">Nearest Airport</div>
-                  <div class="text-[#e2e8f0]">{trek.howToReach.nearestAirport}</div>
-                </div>
-                <div class="p-4 rounded-xl bg-[#05080F] border border-white/10">
-                  <div class="font-mono text-xs text-[#00F2FE] uppercase font-bold mb-1">Nearest Railway Station</div>
-                  <div class="text-[#e2e8f0]">{trek.howToReach.nearestRailway}</div>
-                </div>
-              </div>
-              <p class="text-sm text-[#cbd5e1] pt-2">{trek.howToReach.commuteDetails}</p>
-            </div>
-            <FAQAccordion items={trek.faqs} />
-          </section>
-        </div>
-
-        <!-- Right 1/3 Sticky Utility Column -->
-        <div id="gear" class="lg:col-span-1">
-          <div class="sticky top-36 space-y-6">
-            <GearChecklist />
+                ))
+              }
+            </ul>
           </div>
-        </div>
+        </section>
+
+        <!-- Logistics -->
+        <section id="logistics" class="scroll-mt-28 space-y-4">
+          <h2 class="t-h2">How to reach {trek.startPoint.split(',')[0]}</h2>
+          <div class="grid grid-cols-1 gap-px border border-ink-300 bg-ink-300 sm:grid-cols-2">
+            <div class="bg-ink-000 p-4">
+              <div class="t-label">Nearest airport</div>
+              <div class="mt-1 text-[0.875rem] text-paper">{trek.howToReach.nearestAirport}</div>
+            </div>
+            <div class="bg-ink-000 p-4">
+              <div class="t-label">Nearest railway</div>
+              <div class="mt-1 text-[0.875rem] text-paper">{trek.howToReach.nearestRailway}</div>
+            </div>
+          </div>
+          <p class="t-prose text-[0.9375rem]">{trek.howToReach.commuteDetails}</p>
+        </section>
+
+        {
+          trek.faqs.length > 0 && (
+            <section class="space-y-4">
+              <h2 class="t-h2">Questions</h2>
+              <FAQAccordion items={trek.faqs} />
+            </section>
+          )
+        }
       </div>
+
+      <aside id="gear" class="lg:col-span-1">
+        <div class="lg:sticky lg:top-28 lg:mb-24">
+          <GearChecklist />
+        </div>
+      </aside>
     </div>
   </main>
 
-  <!-- Sticky Bottom Booking Bar -->
-  <div class="fixed bottom-0 left-0 w-full z-40 bg-[#070B12]/95 backdrop-blur-xl border-t border-white/15 shadow-2xl">
-    <div class="container mx-auto px-6 max-w-7xl h-20 flex items-center justify-between gap-4">
-      <div class="hidden md:flex items-center gap-6 font-mono text-xs">
-        <div>
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Duration</span>
-          <strong class="text-white">{trek.durationDays}D / {trek.durationDays - 1}N</strong>
-        </div>
-        <div class="h-7 w-px bg-white/15"></div>
-        <div>
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Max Altitude</span>
-          <strong class="text-[#00F2FE]">{trek.maxAltitudeM.toLocaleString('en-IN')} m</strong>
-        </div>
-        <div class="h-7 w-px bg-white/15"></div>
-        <div>
-          <span class="block text-[10px] text-[#94A3B8] uppercase">Basecamp</span>
-          <strong class="text-white">{trek.startPoint.split(',')[0]}</strong>
-        </div>
+  <!-- Sticky booking rail -->
+  <div class="fixed bottom-0 left-0 z-40 w-full border-t border-ink-300">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+      <div class="hidden items-center gap-5 text-[0.8125rem] sm:flex">
+        <span class="t-figure text-paper-dim">{trek.durationDays} days</span>
+        <span class="text-ink-400" aria-hidden="true">·</span>
+        <span class="t-figure text-paper-dim">{trek.maxAltitudeM.toLocaleString('en-IN')} m</span>
+        <span class="text-ink-400" aria-hidden="true">·</span>
+        <span class="text-paper-dim">{trek.startPoint.split(',')[0]}</span>
       </div>
 
-      <div class="flex items-center justify-between w-full md:w-auto gap-6">
+      <div class="flex flex-1 items-center justify-between gap-4 sm:flex-none">
         <div>
-          <span class="block text-[10px] font-mono text-[#94A3B8] uppercase">All-Inclusive From</span>
-          <span class="text-2xl font-display font-extrabold text-white">₹{trek.fromPrice.toLocaleString('en-IN')}</span>
+          <span class="t-label block">From</span>
+          <span class="t-figure text-[1.125rem] text-paper">₹{trek.fromPrice.toLocaleString('en-IN')}</span>
         </div>
-
         <button
           type="button"
           data-open-modal="booking-modal"
-          class="btn-tactile open-booking-trigger px-6 py-3.5 bg-[#00F2FE] hover:bg-[#00b4d8] text-[#050505] font-mono text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg cursor-pointer"
+          class="open-booking-trigger btn btn-primary"
         >
-          Request Booking &rarr;
+          Request a seat
         </button>
       </div>
     </div>
