@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "playwright test",
     "astro": "astro"
   },
   "dependencies": {

@@ -16,6 +16,10 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  // The dev toolbar adds its own <h1> elements to the document, which breaks
+  // heading locators in the Playwright suite. Tests assert on the page, not on
+  // dev-only chrome.
+  devToolbar: { enabled: process.env.E2E !== '1' },
   build: {
     inlineStylesheets: 'auto',
   },

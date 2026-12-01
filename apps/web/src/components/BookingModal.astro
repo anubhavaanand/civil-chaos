@@ -8,6 +8,12 @@ interface Props {
 }
 
 const { trek } = Astro.props;
+
+/* As an expression, not a literal attribute: Astro's template compiler treats
+   a backslash in a quoted attribute as an escape and produces
+   pattern="^[6-9]d{9}$" in the built HTML, which silently disables the
+   browser's phone validation. */
+const MOBILE_PATTERN = '^[6-9]\\d{9}$';
 const packages =
   trek.packages && trek.packages.length > 0
     ? trek.packages
@@ -115,7 +121,7 @@ const packages =
               id="phone"
               name="phone"
               required
-              pattern="^[6-9]\d{9}$"
+              pattern={MOBILE_PATTERN}
               inputmode="numeric"
               autocomplete="tel-national"
               class="t-figure w-full border border-ink-300 bg-ink-000 px-3 py-2 text-[0.875rem] text-paper focus:border-flame focus:outline-none"

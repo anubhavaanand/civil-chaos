@@ -21,6 +21,10 @@ const treks = await getTreks();
 const liveFaqs = await getFaqs();
 const homepageFaqs = liveFaqs && liveFaqs.length > 0 ? liveFaqs : faqsFallback;
 
+/* Expression, not a literal attribute: Astro's compiler eats the backslash in
+   pattern="^[6-9]\d{9}$" and ships a pattern that accepts any 10 digits. */
+const MOBILE_PATTERN = '^[6-9]\\d{9}$';
+
 const allBatches = treks
   .flatMap((trek) =>
     trek.batches.map((batch) => ({
@@ -423,7 +427,7 @@ const heroTrek = treks.find((t) => t.altitudeProfile.length >= 2) ?? treks[0];
                   id="formMobile"
                   name="phone"
                   required
-                  pattern="^[6-9]\d{9}$"
+                  pattern={MOBILE_PATTERN}
                   inputmode="numeric"
                   autocomplete="tel-national"
                   class="t-figure w-full border border-ink-300 bg-ink-000 px-3 py-2.5 text-[0.875rem] text-paper placeholder:text-paper-faint focus:border-flame focus:outline-none"
