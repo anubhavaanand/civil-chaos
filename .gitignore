@@ -28,3 +28,12 @@ apps/web/test-results/
 playwright-report/
 # Superdesign init artifacts
 .superdesign/
+
+# AI tooling
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.specify/
+.gemini/
+.cursor/
+.context/
