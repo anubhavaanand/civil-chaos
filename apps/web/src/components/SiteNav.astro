@@ -1,0 +1,63 @@
+---
+import { SITE_CONFIG } from '../config/site';
+---
+<header
+  class="fixed top-0 left-0 right-0 z-50 border-b border-ink-300 bg-ink-000/95 backdrop-blur-sm"
+  transition:persist
+>
+  <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+    <a href="/" class="flex items-center gap-2.5" aria-label={`${SITE_CONFIG.name} — home`}>
+      <svg class="h-5 w-5 text-flame" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2 20 L9 7 L13 14 L16 9 L22 20 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+      </svg>
+      <span class="t-label !text-paper !tracking-[0.12em]">{SITE_CONFIG.shortName}</span>
+    </a>
+
+    <nav class="hidden items-center gap-7 text-[0.8125rem] text-paper-dim md:flex" aria-label="Primary">
+      <a href="/treks" class="transition-colors hover:text-paper">Expeditions</a>
+      <a href="/#elevation" class="transition-colors hover:text-paper">Elevation</a>
+      <a href="/about" class="transition-colors hover:text-paper">About</a>
+      <a href="/contact" class="transition-colors hover:text-paper">Contact</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/#booking" class="btn btn-primary hidden sm:inline-flex">
+        Request a seat
+      </a>
+      <button
+        id="nav-toggle"
+        class="rounded-sm border border-ink-300 p-2 text-paper md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="nav-drawer"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="nav-drawer"
+    class="hidden border-t border-ink-300 bg-ink-000 px-5 pb-6 pt-4 md:hidden"
+    aria-label="Mobile"
+  >
+    <ul class="flex flex-col divide-y divide-ink-300 text-[0.9375rem] text-paper-dim">
+      <li><a href="/treks" class="block py-3 transition-colors hover:text-paper">Expeditions</a></li>
+      <li><a href="/#elevation" class="block py-3 transition-colors hover:text-paper">Elevation</a></li>
+      <li><a href="/about" class="block py-3 transition-colors hover:text-paper">About</a></li>
+      <li><a href="/contact" class="block py-3 transition-colors hover:text-paper">Contact</a></li>
+    </ul>
+    <a href="/#booking" class="btn btn-primary mt-5 w-full justify-center">Request a seat</a>
+  </nav>
+</header>
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const drawer = document.getElementById('nav-drawer');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    drawer?.classList.toggle('hidden');
+  });
+</script>

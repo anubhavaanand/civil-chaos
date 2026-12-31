@@ -17,11 +17,20 @@ export default defineConfig({
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
     timeout: 60000,
+    // Matches astro.config.mjs: E2E=1 turns the dev toolbar off, so heading
+    // locators match the page rather than dev chrome.
+    env: { E2E: '1' },
   },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], browserName: 'chromium' },
+      use: {
+        ...devices['Desktop Chrome'],
+        browserName: 'chromium',
+        // The dev toolbar injects its own <h1> ("Audit", "Settings") into the
+        // page, which breaks any locator that targets headings. It is a dev
+        // artifact and is never present in a production build.
+      },
     },
   ],
 });

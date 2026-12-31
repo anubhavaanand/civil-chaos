@@ -44,7 +44,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Kuari Pass Trek"
         }
       ],
@@ -243,7 +243,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Kedarkantha Trek"
         }
       ],
@@ -403,7 +403,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Hampta Pass Trek"
         }
       ],
@@ -550,7 +550,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Brahmatal Trek"
         }
       ],
@@ -705,7 +705,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Kedarnath Shrine Trek"
         }
       ],
@@ -872,7 +872,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Valley of Flowers & Hemkund Sahib"
         }
       ],
@@ -1063,7 +1063,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Gaumukh Tapovan Glacial Trek"
         }
       ],
@@ -1252,7 +1252,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/kuari-pass.jpg",
           "alternativeText": "Bali Pass High-Altitude Crossing"
         }
       ],
@@ -1441,7 +1441,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Pin Parvati Pass Trek"
         }
       ],
@@ -1654,7 +1654,7 @@
       },
       "heroGallery": [
         {
-          "url": "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?q=80&w=1600&auto=format&fit=crop",
+          "url": "/images/hero-himalayas.jpg",
           "alternativeText": "Bhrigu Lake Alpine Trek"
         }
       ],

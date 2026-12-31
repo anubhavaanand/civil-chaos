@@ -1,11 +1,7 @@
-# build output
-dist/
-
-# generated types
-.astro/
-
-# dependencies
 node_modules/
+dist/
+.astro/
+.wrangler/
 
 # logs
 npm-debug.log*
@@ -37,3 +33,6 @@ GEMINI.md
 .gemini/
 .cursor/
 .context/
+
+# Playwright traces at repo root.
+test-results/

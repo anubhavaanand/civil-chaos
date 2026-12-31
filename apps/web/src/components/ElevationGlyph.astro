@@ -1,0 +1,64 @@
+---
+import type { AltitudePoint } from '../lib/strapi';
+
+interface Props {
+  points: AltitudePoint[];
+  /** Rendered height in px. Width always fills the container. */
+  height?: number;
+  class?: string;
+  label?: string;
+}
+
+const { points, height = 56, class: className = '', label } = Astro.props;
+
+/* The route's own altitude series is this site's one honest graphic.
+   A hairline silhouette, drawn at a fixed viewBox and stretched to fit,
+   so it can sit in a card corner or run full width without re-scaling the data. */
+const W = 200;
+const H = 48;
+const hasRoute = points.length >= 2;
+
+const path = (() => {
+  if (!hasRoute) return '';
+  const alt = points.map((p) => p.altitudeM);
+  const dist = points.map((p) => p.distanceKm);
+  const minA = Math.min(...alt);
+  const maxA = Math.max(...alt);
+  const spanA = maxA - minA || 1;
+  const spanD = dist[dist.length - 1] - dist[0] || 1;
+
+  const pad = 2;
+  return points
+    .map((p, i) => {
+      const x = ((p.distanceKm - dist[0]) / spanD) * W;
+      const y = H - pad - ((p.altitudeM - minA) / spanA) * (H - pad * 2);
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+})();
+
+const area = hasRoute ? `${path} L${W},${H} L0,${H} Z` : '';
+---
+{
+  hasRoute ? (
+    <svg
+      class={`block w-full ${className}`}
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="none"
+      style={`height:${height}px`}
+      role={label ? 'img' : 'presentation'}
+      aria-label={label}
+    >
+      <path d={area} fill="currentColor" opacity="0.08" />
+      <path
+        d={path}
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        vector-effect="non-scaling-stroke"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    </svg>
+  ) : null
+}
