@@ -33,6 +33,16 @@ const difficultyColor =
     ? 'text-[#FBBF24] border-[#FBBF24]/30 bg-[#FBBF24]/10'
     : 'text-[#FB7185] border-[#FB7185]/30 bg-[#FB7185]/10';
 
+// #41: availability from the batch status rather than a hardcoded InStock.
+const openBatches = trek.batches.filter((b) => b.status === 'open');
+const fullBatches = trek.batches.filter((b) => b.status === 'full');
+const availability =
+  openBatches.length > 0
+    ? 'https://schema.org/InStock'
+    : fullBatches.length > 0
+      ? 'https://schema.org/SoldOut'
+      : 'https://schema.org/Discontinued';
+
 const touristTripSchema = {
   '@context': 'https://schema.org',
   '@type': 'TouristTrip',
@@ -60,7 +70,7 @@ const touristTripSchema = {
     '@type': 'Offer',
     priceCurrency: 'INR',
     price: trek.fromPrice ?? 0,
-    availability: 'https://schema.org/InStock',
+    availability,
     validFrom: '2026-01-01',
   },
 };
@@ -75,16 +85,29 @@ const productSchema = {
     '@type': 'Offer',
     priceCurrency: 'INR',
     price: trek.fromPrice ?? 0,
-    availability: 'https://schema.org/InStock',
+    availability,
   },
 };
+
+// #41: breadcrumb trail for the trek page.
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_CONFIG.canonicalUrl },
+    { '@type': 'ListItem', position: 2, name: 'Treks', item: `${SITE_CONFIG.canonicalUrl}/treks` },
+    { '@type': 'ListItem', position: 3, name: trek.name },
+  ],
+};
+
 ---
+
 
 <Layout
   title={`${trek.name} 2027 — Itinerary, Packages & Batches | ${SITE_CONFIG.name}`}
   description={trek.summary || `${trek.durationDays}-day ${trek.difficulty} Himalayan trek from ${trek.startPoint}, reaching ${trek.maxAltitudeM.toLocaleString()} m.`}
 >
-  <script type="application/ld+json" slot="head" set:html={JSON.stringify([touristTripSchema, productSchema])} is:inline />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify([touristTripSchema, productSchema, breadcrumbSchema])} is:inline />
   <GlassNav />
 
   <!-- 1. Expedition Summit Hero -->
