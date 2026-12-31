@@ -38,6 +38,14 @@ const REGIONS: Record<string, RegionData> = {
   },
 };
 
+// Every region page is generated from the REGIONS map (#37 fix: without
+// getStaticPaths the static build cannot enumerate the dynamic route).
+// The slugs are listed literally because Astro extracts this export before
+// the REGIONS const above is initialised.
+export function getStaticPaths() {
+  return ["garhwal", "kumaon", "himachal"].map((slug) => ({ params: { slug } }));
+}
+
 const { slug } = Astro.params as { slug: string };
 const region = REGIONS[slug];
 
