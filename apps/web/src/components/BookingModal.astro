@@ -113,6 +113,7 @@ const packages = trek.packages && trek.packages.length > 0
               id="customerName"
               name="customerName"
               required
+              aria-required="true"
               placeholder="e.g. Rahul Sharma"
               class="w-full rounded-xl border border-white/20 bg-[#05080F] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#00F2FE] focus:outline-none"
             />
@@ -126,11 +127,15 @@ const packages = trek.packages && trek.packages.length > 0
                 type="tel"
                 id="phone"
                 name="phone"
+                inputmode="tel"
                 required
+                aria-required="true"
+                aria-describedby="phone-feedback"
                 pattern="^[6-9]\d{9}$"
                 placeholder="9876543210"
                 class="w-full rounded-xl border border-white/20 bg-[#05080F] pl-12 pr-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:border-[#00F2FE] focus:outline-none"
               />
+              <div id="phone-feedback" class="hidden text-[10px] text-[#FB7185] mt-1 font-mono"></div>
             </div>
           </div>
         </div>
@@ -147,6 +152,7 @@ const packages = trek.packages && trek.packages.length > 0
               max="15"
               value="1"
               required
+              aria-required="true"
               class="w-full rounded-xl border border-white/20 bg-[#05080F] px-3.5 py-2.5 text-sm font-mono text-white focus:border-[#00F2FE] focus:outline-none"
             />
           </div>
@@ -288,6 +294,7 @@ const packages = trek.packages && trek.packages.length > 0
     form?.addEventListener('submit', async (e) => {
       const phoneInput = document.getElementById('phone');
       const phoneVal = phoneInput?.value?.trim() || '';
+      const phoneFeedback = document.getElementById('phone-feedback');
       if (!/^[6-9]\d{9}$/.test(phoneVal)) {
         e.preventDefault();
         if (feedback) {
@@ -295,6 +302,11 @@ const packages = trek.packages && trek.packages.length > 0
           feedback.className = 'text-xs font-mono p-3 rounded-xl border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#FB7185]';
           feedback.classList.remove('hidden');
         }
+        if (phoneFeedback) {
+          phoneFeedback.textContent = 'Please enter a valid 10-digit Indian mobile number.';
+          phoneFeedback.classList.remove('hidden');
+        }
+        phoneInput?.focus();
         return;
       }
 
