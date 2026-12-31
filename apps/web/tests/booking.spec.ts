@@ -33,32 +33,27 @@ test.describe('Booking Workflow E2E', () => {
   });
 
   test('1. Opens booking dialog from trek detail page', async ({ page }) => {
+    // getStaticPaths prerenders one page per trek, so the page either serves
+    // real content or the route 404s. A missing booking trigger is a failure,
+    // not a branch to excuse: asserting on copy that does not exist would have
+    // let this pass while the page was blank.
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
+    await expect(bookBtn.first()).toBeVisible();
 
-    if (!hasTrigger) {
-      await expect(page.locator('body')).toContainText('No treks available');
-      return;
-    }
-
-    await expect(bookBtn).toBeVisible();
     await bookBtn.click();
 
     const dialog = page.locator('#booking-dialog');
     await expect(dialog).toBeVisible();
 
-    const heading = page.locator('#booking-dialog h3');
-    await expect(heading).toContainText('Reserve');
+    // Assert the accessible name is the route, not a generic label: the trek
+    // decides what is being reserved.
+    await expect(dialog).toHaveAttribute('aria-labelledby', 'booking-dialog-title');
+    await expect(page.locator('#booking-dialog-title')).toContainText('Kedarkantha');
   });
 
   test('2. Selecting a batch pre-fills dates in booking dialog', async ({ page }) => {
     const batchBtn = page.locator('.open-booking-trigger[data-dates]').first();
-    const count = await batchBtn.count();
-
-    if (count === 0) {
-      await expect(page.locator('body')).toContainText('No treks available');
-      return;
-    }
+    await expect(batchBtn).toBeAttached();
 
     const dates = await batchBtn.getAttribute('data-dates');
     expect(dates).toBeTruthy();
@@ -74,8 +69,7 @@ test.describe('Booking Workflow E2E', () => {
 
   test('3. Phone input rejects numbers not starting with 6-9', async ({ page }) => {
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
-    if (!hasTrigger) return;
+    await expect(bookBtn.first()).toBeVisible();
 
     await bookBtn.click();
     await page.fill('#phone', '1234567890');
@@ -89,8 +83,7 @@ test.describe('Booking Workflow E2E', () => {
 
   test('4. Phone input rejects non-numeric input', async ({ page }) => {
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
-    if (!hasTrigger) return;
+    await expect(bookBtn.first()).toBeVisible();
 
     await bookBtn.click();
     await page.fill('#phone', 'abcdefghij');
@@ -104,8 +97,7 @@ test.describe('Booking Workflow E2E', () => {
 
   test('5. Phone input rejects 10-digit number starting with 5', async ({ page }) => {
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
-    if (!hasTrigger) return;
+    await expect(bookBtn.first()).toBeVisible();
 
     await bookBtn.click();
     await page.fill('#phone', '5876543210');
@@ -119,8 +111,7 @@ test.describe('Booking Workflow E2E', () => {
 
   test('6. Group size respects min/max constraints', async ({ page }) => {
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
-    if (!hasTrigger) return;
+    await expect(bookBtn.first()).toBeVisible();
 
     await bookBtn.click();
 
@@ -133,8 +124,7 @@ test.describe('Booking Workflow E2E', () => {
 
   test('7. Honeypot field is hidden from visible users', async ({ page }) => {
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
-    if (!hasTrigger) return;
+    await expect(bookBtn.first()).toBeVisible();
 
     await bookBtn.click();
 
@@ -145,8 +135,7 @@ test.describe('Booking Workflow E2E', () => {
 
   test('8. Booking dialog closes on backdrop click', async ({ page }) => {
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
-    if (!hasTrigger) return;
+    await expect(bookBtn.first()).toBeVisible();
 
     await bookBtn.click();
 
@@ -160,8 +149,7 @@ test.describe('Booking Workflow E2E', () => {
 
   test('9. Booking dialog closes on close button', async ({ page }) => {
     const bookBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await bookBtn.count() > 0;
-    if (!hasTrigger) return;
+    await expect(bookBtn.first()).toBeVisible();
 
     await bookBtn.click();
 
@@ -174,11 +162,11 @@ test.describe('Booking Workflow E2E', () => {
   });
 
   test('10. Clear batch button removes batch selection', async ({ page }) => {
-    const batchBtn = await waitForBookingTrigger(page);
-    const hasTrigger = await batchBtn.count() > 0;
-    if (!hasTrigger) return;
+    // Must use a batch trigger: the sticky-rail button opens the dialog but
+    // carries no batch, so no banner appears.
+    const batchBtn = page.locator('.open-booking-trigger[data-dates]').first();
+    await expect(batchBtn).toBeAttached();
 
-    const dates = await batchBtn.getAttribute('data-dates');
     await batchBtn.click();
 
     const banner = page.locator('#selected-batch-banner');

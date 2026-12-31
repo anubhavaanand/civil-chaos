@@ -1,87 +1,100 @@
-// apps/web/src/styles/tokens.css
-// Central design tokens for the Alpine Glass design system.
-// All components should reference these CSS variables instead of hardcoded colors.
-// Import this file in global.css before @theme definitions.
+/* Design tokens — see DESIGN.md at the repository root.
+   Every value below is a deliberate role, not a default. Components must
+   reference these tokens; raw hex outside this file fails design-lint. */
 
 @layer base {
-  /* ===== Surface Colors (dark obsidian theme) ===== */
-  --color-surface: #050505;
-  --color-surface-deep: #0a0f18;
-  --color-surface-elevated: #0f172a;
-  --color-surface-hover: #141e2e;
+  /* Custom properties need a selector; bare declarations inside a layer are
+     dropped by the CSS parser without warning. */
+  :root {
+  /* ===== Surface ladder (warm graphite, never clipped black) ===== */
+  --ink-000: #0e1113; /* page ground */
+  --ink-100: #151a1d; /* raised surface: cards, tables, panels */
+  --ink-200: #1d2428; /* hover, secondary fill */
+  --ink-300: #2a3237; /* hairline border, divider */
+  --ink-400: #3a444b; /* border on focus, strong separation */
 
-  /* ===== Brand Colors (glacier cyan) ===== */
-  --color-brand: #00f2fe;
-  --color-brand-deep: #00b4d8;
-  --color-brand-glow: rgba(0, 242, 254, 0.15);
-  --color-brand-surface: rgba(0, 242, 254, 0.10);
-  --color-brand-border: rgba(0, 242, 254, 0.30);
+  /* ===== Text ===== */
+  --paper: #ede8e1; /* primary — warm off-white, never pure #fff */
+  --paper-dim: #a8a29a; /* secondary prose */
+  --paper-faint: #847f79; /* metadata, disabled */
 
-  /* ===== Semantic Colors ===== */
-  --color-success: #34D399;
-  --color-success-surface: rgba(52, 211, 153, 0.10);
-  --color-success-border: rgba(52, 211, 153, 0.30);
+  /* ===== Accent: marigold. Under 5% of any viewport. ===== */
+  --flame: #e8a33d;
+  --flame-deep: #c0762a;
+  --flame-ink: #0e1113; /* text on a flame fill */
+  --flame-wash: rgba(232, 163, 61, 0.12);
 
-  --color-warning: #FBBF24;
-  --color-warning-surface: rgba(251, 191, 36, 0.10);
-  --color-warning-border: rgba(251, 191, 36, 0.30);
+  /* ===== Semantic ===== */
+  --moss: #8fa98a; /* seats available, included */
+  --moss-wash: rgba(143, 169, 138, 0.12);
+  --rust: #c8674c; /* sold out, error, exclusions */
+  --rust-wash: rgba(200, 103, 76, 0.12);
+  --slate-blue: #5c7385;
 
-  --color-error: #FB7185;
-  --color-error-surface: rgba(251, 113, 133, 0.10);
-  --color-error-border: rgba(251, 113, 133, 0.30);
+  /* ===== Type scale (1.25 modular, 16px base) ===== */
+  --text-micro: 0.6875rem;
+  --text-small: 0.8125rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-h4: 1.25rem;
+  --text-h3: 1.5625rem;
+  --text-h2: 1.9375rem;
+  --text-h1: 2.4375rem;
+  --text-display: 3.0625rem;
+  --text-hero: clamp(2.75rem, 6.5vw, 5rem);
 
-  /* ===== Text Colors ===== */
-  --color-text-primary: #e8eef2;
-  --color-text-dim: #a9b8c0;
-  --color-text-muted: #718096;
-  --color-text-inverse: #050505;
+  --measure: 68ch;
 
-  /* ===== Border & Divider ===== */
-  --color-border: rgb(255 255 255 / 0.10);
-  --color-border-bright: rgb(255 255 255 / 0.20);
-  --color-divider: rgb(255 255 255 / 0.05);
+  /* ===== Form ===== */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-pill: 999px;
 
-  /* ===== Glass ===== */
-  --color-glass: rgb(255 255 255 / 0.10);
-  --color-glass-border: rgb(255 255 255 / 0.20);
-  --color-glass-dark: rgb(255 255 255 / 0.03);
+  --rule: 1px solid var(--ink-300);
+  --rule-strong: 1px solid var(--ink-400);
 
-  /* ===== Shadows ===== */
-  --shadow-glass: 0 10px 40px rgba(0, 0, 0, 0.5);
-  --shadow-bezel: 0 0 0 1px rgba(255, 255, 255, 0.1);
-  --shadow-lens: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  /* Only shadow in the system: the floating navigation. */
+  --shadow-nav: 0 1px 0 rgba(0, 0, 0, 0.4);
 
-  /* ===== Border Radius ===== */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
-  --radius-full: 9999px;
-}
-
-/* Make tokens available to Tailwind utilities via @theme */
-@theme {
-  --color-obsidian: var(--color-surface);
-  --color-slate: #0f172a;
-  --color-silver: #d4d4d8;
-  --color-glacier: var(--color-brand);
-  --color-glacier-deep: var(--color-brand-deep);
-  --color-glass: var(--color-glass);
-  --color-glass-border: var(--color-glass-border);
-  --color-ink: var(--color-text-primary);
-  --color-ink-dim: var(--color-text-dim);
-  --color-brand: var(--color-brand);
-  --color-brand-deep: var(--color-brand-deep);
-  --color-success: var(--color-success);
-  --color-warning: var(--color-warning);
-  --color-error: var(--color-error);
-
-  --font-display: "Space Grotesk", sans-serif;
-  --font-body: "Geist", sans-serif;
-  --font-mono: "Geist Mono", monospace;
-
-  /* Emil Kowalski Motion Easing Tokens */
-  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  /* ===== Motion ===== */
   --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration-base: 220ms;
+  }
+}
+
+/* Expose tokens as Tailwind utilities: bg-ink-100, text-paper, border-ink-300 … */
+@theme {
+  --color-ink-000: var(--ink-000);
+  --color-ink-100: var(--ink-100);
+  --color-ink-200: var(--ink-200);
+  --color-ink-300: var(--ink-300);
+  --color-ink-400: var(--ink-400);
+
+  --color-paper: var(--paper);
+  --color-paper-dim: var(--paper-dim);
+  --color-paper-faint: var(--paper-faint);
+
+  --color-flame: var(--flame);
+  --color-flame-deep: var(--flame-deep);
+  --color-flame-ink: var(--flame-ink);
+  --color-flame-wash: var(--flame-wash);
+
+  --color-moss: var(--moss);
+  --color-moss-wash: var(--moss-wash);
+  --color-rust: var(--rust);
+  --color-rust-wash: var(--rust-wash);
+  --color-slate-blue: var(--slate-blue);
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+
+  /* Spectral carries headlines and narrative prose; it reads as a
+     mountaineering monograph rather than a product page. */
+  --font-head: "Spectral", Georgia, "Times New Roman", serif;
+  --font-ui: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-figure: "Geist Mono", ui-monospace, monospace;
 }

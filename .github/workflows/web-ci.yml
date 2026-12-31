@@ -31,3 +31,40 @@ jobs:
           PUBLIC_STRAPI_URL: https://civil-chaos.onrender.com
           # Build tolerates Strapi 400s during prerender (known cold-start issue);
           # CI here validates types and a successful build, not live data.
+
+      - name: design lint
+        run: bash scripts/design-lint.sh
+
+  # A browser run, not just types. Several defects have been invisible to astro
+  # check because they only appear at runtime — most recently scripts that bound
+  # on DOMContentLoaded and went inert after a client-side navigation under
+  # <ViewTransitions>.
+  playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright suite (apps/web)
+        run: npm run test --workspace=apps/web
+        env:
+          PUBLIC_STRAPI_URL: https://civil-chaos.onrender.com
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/test-results
+          retention-days: 7

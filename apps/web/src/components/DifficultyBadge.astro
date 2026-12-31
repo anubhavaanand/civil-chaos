@@ -1,22 +1,14 @@
 ---
 interface Props {
-  difficulty: 'easy' | 'moderate' | 'difficult';
-  class?: string;
+  difficulty: 'easy' | 'moderate' | 'difficult' | string;
 }
+const { difficulty } = Astro.props;
 
-const { difficulty, class: className = '' } = Astro.props;
-
-const config = {
-  easy: { color: 'text-var(--color-success) border-var(--color-success-border) bg-var(--color-success-surface)', label: 'Easy' },
-  moderate: { color: 'text-var(--color-warning) border-var(--color-warning-border) bg-var(--color-warning-surface)', label: 'Moderate' },
-  difficult: { color: 'text-var(--color-error) border-var(--color-error-border) bg-var(--color-error-surface)', label: 'Difficult' },
-};
-
-const { color, label } = config[difficulty] || config.moderate;
+const tone =
+  difficulty === 'easy'
+    ? 'text-moss'
+    : difficulty === 'difficult'
+      ? 'text-rust'
+      : 'text-flame';
 ---
-<span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium font-body border backdrop-blur-sm shadow-sm ${color} ${className}`}>
-  <svg class="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M14 6l-4.22 5.63 1.22 1.63L14 9.25l4.5 6H20L14 6zm-6 2l-6 8h8.5l2.25-3-4.75-5z" />
-  </svg>
-  {label}
-</span>
+<span class={`t-label !text-[0.6875rem] ${tone}`}>{difficulty}</span>
